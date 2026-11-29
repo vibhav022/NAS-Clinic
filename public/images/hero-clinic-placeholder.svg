@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F1EB" />
+      <stop offset="55%" stop-color="#EAE3D7" />
+      <stop offset="100%" stop-color="#DCEFF2" />
+    </linearGradient>
+    <linearGradient id="archGrad" x1="400" y1="140" x2="400" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78" />
+      <stop offset="100%" stop-color="#F7F3ED" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bgGrad)" />
+  <path d="M160 880V400C160 267.452 267.452 160 400 160C532.548 160 640 267.452 640 400V880H160Z" fill="url(#archGrad)" stroke="#082642" stroke-opacity="0.1" stroke-width="1.5" />
+  <circle cx="400" cy="410" r="110" stroke="#0F8F8D" stroke-opacity="0.22" stroke-width="1.5" />
+  <circle cx="400" cy="410" r="64" stroke="#082642" stroke-opacity="0.14" stroke-width="1" />
+  <line x1="220" y1="680" x2="580" y2="680" stroke="#082642" stroke-opacity="0.12" stroke-width="1" />
+  <text x="400" y="732" text-anchor="middle" fill="#082642" fill-opacity="0.72" font-family="Georgia, serif" font-size="22" font-style="italic">NAS Clinic Sanctuary</text>
+  <text x="400" y="766" text-anchor="middle" fill="#0F8F8D" font-family="system-ui, sans-serif" font-size="12" font-weight="600" letter-spacing="2.5">AUTHENTIC CLINIC PHOTO PLACEHOLDER</text>
+  <text x="400" y="792" text-anchor="middle" fill="#43474D" fill-opacity="0.8" font-family="system-ui, sans-serif" font-size="12">Replace /public/images/hero-clinic-placeholder.svg</text>
+</svg>

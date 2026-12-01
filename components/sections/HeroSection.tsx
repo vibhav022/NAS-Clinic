@@ -69,7 +69,7 @@ export function HeroSection() {
     <section
       ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative -mt-20 w-full overflow-hidden bg-[var(--color-surface-ivory)] pb-12 pt-28 sm:pt-32 lg:pb-16 lg:pt-32"
+      className="relative -mt-20 w-full overflow-hidden bg-[var(--color-surface-ivory)] pb-8 pt-28 md:pb-16 md:pt-32"
     >
       {/* Subtle botanical & organic background accents */}
       <div
@@ -129,16 +129,16 @@ export function HeroSection() {
       </div>
 
       <Container className="relative z-10">
-        <div className="grid min-h-[calc(82vh-80px)] grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-6 md:min-h-[calc(82vh-80px)] md:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Editorial Column */}
           <div className="flex flex-col justify-center lg:col-span-7 lg:pr-8">
             <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 0.5} inView={false}>
-              <div className="mb-5 flex items-center gap-3">
+              <div className="mb-3 flex items-center gap-2.5 md:mb-5 md:gap-3">
                 <Leaf
                   aria-hidden="true"
-                  className="h-4 w-4 text-[var(--color-teal-dark)]"
+                  className="h-4 w-4 shrink-0 text-[var(--color-teal-dark)]"
                 />
-                <span className="font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--color-teal-dark)] sm:text-[12px]">
+                <span className="font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-teal-dark)] md:text-[12px] md:tracking-[0.22em]">
                   Personalised Care &middot; NAS Clinic
                 </span>
                 <span
@@ -152,7 +152,7 @@ export function HeroSection() {
               <EditorialHeading
                 as="h1"
                 size="hero"
-                className="mb-6 text-[var(--color-navy-deep)]"
+                className="mb-3 text-[clamp(2rem,8.5vw,2.4rem)] leading-[1.12] text-[var(--color-navy-deep)] md:mb-6 md:text-[46px] lg:text-[56px] lg:leading-[1.08]"
               >
                 <span id="hero-heading" className="block">
                   <span className="italic font-normal">Holistic Healing</span>{" "}
@@ -166,37 +166,52 @@ export function HeroSection() {
             </AnimatedReveal>
 
             <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2} inView={false}>
-              <p className="mb-8 max-w-xl text-[17px] leading-[1.65] text-[var(--color-muted)] sm:text-[18px]">
+              <p className="mb-5 max-w-xl text-[15.5px] leading-[1.58] text-[var(--color-muted)] md:mb-8 md:text-[18px] md:leading-[1.65]">
                 Personalised homoeopathy, advanced aesthetics and holistic
                 wellness &mdash; designed around you.
               </p>
             </AnimatedReveal>
 
             <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 3} inView={false}>
-              <div className="flex flex-wrap items-center gap-4">
-                <PrimaryButton
-                  href="/book-appointment"
-                  size="lg"
-                  leftIcon={<Calendar aria-hidden="true" className="h-4 w-4" />}
-                  rightIcon={<ArrowRight aria-hidden="true" className="h-4 w-4" />}
-                >
-                  Book Consultation
-                </PrimaryButton>
+              <div className="flex flex-col items-start gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-4">
+                <div className="w-full md:w-auto">
+                  <PrimaryButton
+                    href="/book-appointment"
+                    size="lg"
+                    leftIcon={<Calendar aria-hidden="true" className="h-4 w-4" />}
+                    rightIcon={<ArrowRight aria-hidden="true" className="h-4 w-4" />}
+                    className="min-h-[48px] w-full justify-between md:w-auto"
+                  >
+                    Book Consultation
+                  </PrimaryButton>
+                </div>
 
-                <SecondaryButton
-                  href={ENQUIRY_WHATSAPP_URL}
-                  external
-                  size="lg"
-                  leftIcon={
-                    <WhatsAppIcon
-                      aria-hidden="true"
-                      gradient
-                      className="h-5 w-5"
-                    />
-                  }
+                {/* Compact Explore Treatments link on mobile (<768px) */}
+                <a
+                  href="#expertise"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-1 font-[family-name:var(--font-manrope)] text-[14px] font-semibold text-[var(--color-teal-dark)] transition-colors hover:text-[var(--color-navy)] md:hidden"
                 >
-                  WhatsApp Us
-                </SecondaryButton>
+                  <span>Explore Treatments</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </a>
+
+                {/* WhatsApp Us button preserved at 768px+ */}
+                <div className="hidden md:block">
+                  <SecondaryButton
+                    href={ENQUIRY_WHATSAPP_URL}
+                    external
+                    size="lg"
+                    leftIcon={
+                      <WhatsAppIcon
+                        aria-hidden="true"
+                        gradient
+                        className="h-5 w-5"
+                      />
+                    }
+                  >
+                    WhatsApp Us
+                  </SecondaryButton>
+                </div>
               </div>
             </AnimatedReveal>
           </div>
@@ -224,18 +239,18 @@ export function HeroSection() {
                     prefersReducedMotion
                       ? undefined
                       : {
-                          scale: [1, 1.03, 1],
-                          opacity: [0.3, 0.45, 0.3],
-                        }
+                        scale: [1, 1.03, 1],
+                        opacity: [0.3, 0.45, 0.3],
+                      }
                   }
                   transition={
                     prefersReducedMotion
                       ? undefined
                       : {
-                          duration: 6,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }
+                        duration: 6,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }
                   }
                 />
 
@@ -255,17 +270,17 @@ export function HeroSection() {
                         prefersReducedMotion
                           ? undefined
                           : {
-                              y: [0, -6, 0],
-                            }
+                            y: [0, -6, 0],
+                          }
                       }
                       transition={
                         prefersReducedMotion
                           ? undefined
                           : {
-                              duration: 5,
-                              repeat: Infinity,
-                              ease: "easeInOut",
-                            }
+                            duration: 5,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          }
                       }
                     >
                       <Image
@@ -275,18 +290,18 @@ export function HeroSection() {
                         height={1024}
                         priority
                         sizes="(max-width: 1024px) 90vw, 42vw"
-                        className="relative z-10 w-full drop-shadow-[0_18px_36px_rgba(10,37,64,0.10)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]"
+                        className="relative z-10 w-full max-md:h-[290px] max-md:object-cover max-md:object-top drop-shadow-[0_18px_36px_rgba(10,37,64,0.10)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]"
                       />
                     </motion.div>
                   </motion.div>
                 </motion.div>
 
                 {/* Doctor Name & Credentials Caption */}
-                <div className="relative z-20 -mt-2 text-center">
-                  <p className="font-[family-name:var(--font-playfair)] text-[26px] font-normal leading-tight tracking-[-0.01em] text-[var(--color-navy-deep)] sm:text-[30px]">
+                <div className="relative z-20 -mt-1 text-center md:-mt-2">
+                  <p className="font-[family-name:var(--font-playfair)] text-[22px] font-normal leading-tight tracking-[-0.01em] text-[var(--color-navy-deep)] md:text-[30px]">
                     {CLINIC_CONFIG.doctor.name}
                   </p>
-                  <p className="mt-1 font-[family-name:var(--font-manrope)] text-[13px] font-medium tracking-[0.04em] text-[var(--color-navy)]/80 sm:text-[14px]">
+                  <p className="mt-0.5 font-[family-name:var(--font-manrope)] text-[12.5px] font-medium tracking-[0.04em] text-[var(--color-navy)]/80 md:mt-1 md:text-[14px]">
                     {CLINIC_CONFIG.doctor.credentials}
                   </p>
                 </div>

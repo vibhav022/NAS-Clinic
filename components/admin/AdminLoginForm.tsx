@@ -7,7 +7,13 @@ import { PrimaryButton } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { adminLogin, ApiError } from "@/services";
 
-export function AdminLoginForm() {
+export function AdminLoginForm({
+  isExpired = false,
+  nextPath = "/admin",
+}: {
+  isExpired?: boolean;
+  nextPath?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +32,8 @@ export function AdminLoginForm() {
     setIsSubmitting(true);
     try {
       await adminLogin({ email: email.trim().toLowerCase(), password });
-      router.replace("/admin");
+      router.replace(nextPath);
+      router.refresh();
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -44,6 +51,19 @@ export function AdminLoginForm() {
       noValidate
       className="space-y-5 rounded-2xl border border-[var(--color-border-hairline)] bg-white p-7 shadow-[var(--shadow-whisper)] sm:p-8"
     >
+      {isExpired && !error && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-[13px] text-amber-900"
+        >
+          <AlertCircle
+            aria-hidden="true"
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+          />
+          <span>Your session has expired. Please sign in again to continue.</span>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"

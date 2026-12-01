@@ -12,30 +12,32 @@ export function ProductsSection() {
   return (
     <section
       aria-labelledby="products-heading"
-      className="w-full bg-[var(--color-surface-ivory)] py-20"
+      className="w-full bg-[var(--color-surface-ivory)] py-10 md:py-20"
     >
       <Container>
         {/* Section Header */}
-        <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mb-5 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between md:gap-6">
           <div>
-            <SectionLabel className="mb-3">AL Beauty</SectionLabel>
+            <SectionLabel className="mb-2 md:mb-3">AL Beauty</SectionLabel>
             <EditorialHeading as="h2" id="products-heading">
               Your Everyday{" "}
               <span className="italic font-normal">Ritual of Care.</span>
             </EditorialHeading>
           </div>
-          <PrimaryButton href="/products" size="md">
-            Explore All Products
-          </PrimaryButton>
+          <div className="hidden md:block">
+            <PrimaryButton href="/products" size="md">
+              Explore All Products
+            </PrimaryButton>
+          </div>
         </div>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {PRODUCTS_DATA.map((product, index) => (
             <AnimatedReveal key={product.slug} delay={index * THEME_CONFIG.motion.staggerDelay}>
-              <article className="group flex h-full flex-col rounded-2xl border border-[var(--color-border-hairline)] bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-teal)]/30 hover:shadow-[0_12px_32px_rgba(8,38,66,0.08)]">
+              <article className="group flex h-full flex-col rounded-2xl border border-[var(--color-border-hairline)] bg-white p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-teal)]/30 hover:shadow-[0_12px_32px_rgba(8,38,66,0.08)] md:p-4">
                 {/* Product Image */}
-                <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-xl bg-gradient-to-br from-[var(--color-warm-beige)] to-[var(--color-clinical-blue)]/20">
+                <div className="relative mb-3.5 aspect-[4/3] w-full overflow-hidden rounded-xl bg-gradient-to-br from-[var(--color-warm-beige)] to-[var(--color-clinical-blue)]/20 md:mb-4 md:aspect-square">
                   {product.imageSrc ? (
                     <Image
                       src={product.imageSrc}
@@ -78,6 +80,17 @@ export function ProductsSection() {
               </article>
             </AnimatedReveal>
           ))}
+        </div>
+
+        {/* Mobile-only Explore All Products CTA below cards */}
+        <div className="mt-5 md:hidden">
+          <PrimaryButton
+            href="/products"
+            size="md"
+            className="min-h-[44px] w-full justify-between"
+          >
+            Explore All Products
+          </PrimaryButton>
         </div>
       </Container>
     </section>

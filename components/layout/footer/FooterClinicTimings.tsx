@@ -1,4 +1,5 @@
 import { Calendar, Clock } from "lucide-react";
+import { ClinicStatusBadge } from "@/components/ui/ClinicStatusBadge";
 import { CLINIC_CONFIG } from "@/config/clinic";
 
 export function FooterClinicTimings() {
@@ -49,6 +50,8 @@ export function FooterClinicTimings() {
         <p className="border-t border-white/10 pt-2 text-[11px] italic text-white/50">
           {CLINIC_CONFIG.hours.note}
         </p>
+
+        <ClinicStatusBadge variant="dark" className="mt-2" />
       </div>
     </div>
   );

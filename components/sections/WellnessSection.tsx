@@ -84,7 +84,7 @@ export function WellnessSection() {
   return (
     <section
       aria-labelledby="wellness-heading"
-      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#F5F1EB]/75 to-white py-20 lg:py-28"
+      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#F5F1EB]/75 to-white py-10 md:py-20 lg:py-28"
     >
       {/* Ambient Background Layer (pointer-events-none, behind content) */}
       <div
@@ -126,7 +126,7 @@ export function WellnessSection() {
       </div>
 
       <Container className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="grid grid-cols-1 items-center gap-7 md:gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Side — Editorial Content, 4 Pillars, CTAs */}
           <div className="flex flex-col justify-center lg:col-span-6">
             <motion.div
@@ -166,8 +166,8 @@ export function WellnessSection() {
               nutrition, mindful yoga, and guided movement for lasting balance.
             </motion.p>
 
-            {/* Four Minimal Wellness Pillars */}
-            <div className="mb-9 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            {/* Four Minimal Wellness Pillars — 2x2 on typical phones, stacked below 340px */}
+            <div className="mb-6 grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2 md:mb-9 md:gap-3.5">
               {WELLNESS_PILLARS.map((pillar, index) => (
                 <motion.div
                   key={pillar.title}
@@ -179,16 +179,16 @@ export function WellnessSection() {
                     delay: 0.22 + index * 0.07,
                     ease: revealEase,
                   }}
-                  className="group flex items-start gap-3.5 rounded-2xl border border-[#082642]/8 bg-white/75 p-4 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0F8F8D]/30 hover:bg-white hover:shadow-[0_12px_30px_-10px_rgba(15,143,141,0.22)]"
+                  className="group flex flex-col items-start gap-2 rounded-2xl border border-[#082642]/8 bg-white/75 p-3 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0F8F8D]/30 hover:bg-white hover:shadow-[0_12px_30px_-10px_rgba(15,143,141,0.22)] md:flex-row md:gap-3.5 md:p-4"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#DCEFF2]/70 text-[#0F8F8D] transition-all duration-300 ease-out group-hover:scale-105 group-hover:bg-[#0F8F8D] group-hover:text-white">
-                    <pillar.icon aria-hidden="true" className="h-5 w-5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#DCEFF2]/70 text-[#0F8F8D] transition-all duration-300 ease-out group-hover:scale-105 group-hover:bg-[#0F8F8D] group-hover:text-white md:h-10 md:w-10">
+                    <pillar.icon aria-hidden="true" className="h-4 w-4 md:h-5 md:w-5" />
                   </div>
-                  <div>
-                    <h3 className="font-[family-name:var(--font-manrope)] text-[14px] font-bold tracking-tight text-[#082642]">
+                  <div className="min-w-0">
+                    <h3 className="font-[family-name:var(--font-manrope)] text-[13.5px] font-bold tracking-tight text-[#082642] md:text-[14px]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-0.5 text-[12.5px] leading-snug text-[var(--color-muted)]">
+                    <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--color-muted)] md:text-[12.5px]">
                       {pillar.subtitle}
                     </p>
                   </div>

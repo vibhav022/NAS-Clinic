@@ -72,14 +72,15 @@ const TREATMENTS = [
 export function ServicesSection() {
   return (
     <section
+      id="expertise"
       aria-labelledby="services-heading"
-      className="w-full bg-[var(--color-surface-ivory)] py-20"
+      className="w-full scroll-mt-24 bg-[var(--color-surface-ivory)] py-10 md:py-20"
     >
       <Container>
         {/* Section Header */}
-        <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mb-5 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between md:gap-6">
           <div>
-            <SectionLabel className="mb-3">Our Expertise</SectionLabel>
+            <SectionLabel className="mb-2 md:mb-3">Our Expertise</SectionLabel>
             <EditorialHeading as="h2" id="services-heading">
               Personalised Care for{" "}
               <span className="italic font-normal">Every You.</span>
@@ -88,12 +89,12 @@ export function ServicesSection() {
         </div>
 
         {/* Treatment Cards */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {TREATMENTS.map((treatment, index) => (
             <AnimatedReveal key={treatment.slug} delay={index * THEME_CONFIG.motion.staggerDelay}>
               <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-teal)]/30 hover:shadow-[0_12px_32px_rgba(8,38,66,0.08)]">
                 {/* Category Image */}
-                <div className="relative h-56 w-full overflow-hidden bg-[var(--color-surface-container)]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--color-surface-container)] md:aspect-auto md:h-56">
                   <Image
                     src={treatment.image}
                     alt={treatment.imageAlt}
@@ -101,21 +102,21 @@ export function ServicesSection() {
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
-                  <span className="absolute left-4 top-4 z-10 rounded-full bg-white/90 px-3 py-1 font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-teal-dark)] backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-teal-dark)] backdrop-blur-sm md:left-4 md:top-4">
                     {treatment.category}
                   </span>
                 </div>
 
                 {/* Card Body */}
-                <div className="flex flex-1 flex-col justify-between p-6">
+                <div className="flex flex-1 flex-col justify-between p-4 md:p-6">
                   <div>
-                    <h3 className="mb-2.5 font-[family-name:var(--font-playfair)] text-[18px] font-medium leading-[26px] text-[var(--color-navy)]">
+                    <h3 className="mb-1.5 font-[family-name:var(--font-playfair)] text-[18px] font-medium leading-[26px] text-[var(--color-navy)] md:mb-2.5">
                       {treatment.title}
                     </h3>
-                    <p className="mb-4 text-[13px] leading-5 text-[var(--color-muted)]">
+                    <p className="mb-3.5 text-[13px] leading-5 text-[var(--color-muted)] md:mb-4">
                       {treatment.description}
                     </p>
-                    <ul className="mb-5 space-y-2">
+                    <ul className="mb-5 hidden space-y-2 md:block">
                       {treatment.highlights.map((item) => (
                         <li
                           key={item}

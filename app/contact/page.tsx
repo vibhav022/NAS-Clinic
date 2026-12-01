@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
+import { ClinicStatusBadge } from "@/components/ui/ClinicStatusBadge";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { PageHero } from "@/components/ui/PageHero";
@@ -125,6 +126,7 @@ export default function ContactPage() {
                     <p className="mt-1 text-[13px] italic text-[var(--color-muted)]">
                       {CLINIC_CONFIG.hours.note}
                     </p>
+                    <ClinicStatusBadge variant="light" className="mt-3" />
                   </div>
                 </div>
               </div>

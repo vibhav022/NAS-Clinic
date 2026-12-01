@@ -1,14 +1,14 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { TextLink } from "@/components/ui/TextLink";
+import { fetchPublicGallery, type GalleryItemRecord } from "@/services";
 
-/**
- * Gallery images shown here are placeholder until the client supplies authenticated
- * clinic interior and treatment photographs with necessary consent.
- */
-const GALLERY_ITEMS = [
+const FALLBACK_GALLERY_ITEMS = [
   {
     id: "reception",
     label: "Arrival",
@@ -42,7 +42,34 @@ const PLACEHOLDER_GRADIENTS = [
   "from-[var(--color-clinical-blue)]/20 to-[var(--color-surface-low)]",
 ];
 
-export function GallerySection({ showExploreLink = true }: { showExploreLink?: boolean }) {
+function getBentoSpan(index: number): string {
+  const pos = index % 4;
+  return pos === 0 || pos === 3 ? "md:col-span-8" : "md:col-span-4";
+}
+
+export function GallerySection({
+  showExploreLink = true,
+}: {
+  showExploreLink?: boolean;
+}) {
+  const [liveItems, setLiveItems] = useState<GalleryItemRecord[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchPublicGallery()
+      .then((res) => {
+        if (active) setLiveItems(res.data.items);
+      })
+      .catch(() => {
+        if (active) setLiveItems([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hasLivePhotos = liveItems !== null && liveItems.length > 0;
+
   return (
     <section
       aria-labelledby="gallery-heading"
@@ -62,37 +89,65 @@ export function GallerySection({ showExploreLink = true }: { showExploreLink?: b
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-          {GALLERY_ITEMS.map((item, index) => (
-            <AnimatedReveal key={item.id} className={item.colSpan}>
-              <div className="group relative h-72 overflow-hidden rounded-2xl bg-[var(--color-surface-container)] shadow-sm lg:h-96">
-                {/* Placeholder */}
-                <div
-                  className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${PLACEHOLDER_GRADIENTS[index]} transition-transform duration-500 group-hover:scale-105`}
-                >
-                  <p className="p-8 text-center font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-widest text-[var(--color-outline)]">
-                    {item.title} Photo Placeholder
-                  </p>
-                </div>
-
-                {/* Caption Overlay */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-[var(--color-navy-deep)]/55 via-transparent to-transparent p-6"
-                >
-                  <div>
-                    <span className="mb-1 block font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-clinical-blue)]">
-                      {item.label}
-                    </span>
-                    <h3 className="font-[family-name:var(--font-playfair)] text-[18px] font-medium text-white">
-                      {item.title}
-                    </h3>
+        {hasLivePhotos ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+            {liveItems.map((item, index) => (
+              <AnimatedReveal key={item._id} className={getBentoSpan(index)}>
+                <div className="group relative h-72 overflow-hidden rounded-2xl bg-[var(--color-surface-container)] shadow-sm lg:h-96">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.imageUrl}
+                    alt={item.altText}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-[var(--color-navy-deep)]/65 via-transparent to-transparent p-6"
+                  >
+                    <div>
+                      <span className="mb-1 block font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-clinical-blue)]">
+                        {item.label}
+                      </span>
+                      <h3 className="font-[family-name:var(--font-playfair)] text-[18px] font-medium text-white">
+                        {item.title}
+                      </h3>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </AnimatedReveal>
-          ))}
-        </div>
+              </AnimatedReveal>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+            {FALLBACK_GALLERY_ITEMS.map((item, index) => (
+              <AnimatedReveal key={item.id} className={item.colSpan}>
+                <div className="group relative h-72 overflow-hidden rounded-2xl bg-[var(--color-surface-container)] shadow-sm lg:h-96">
+                  <div
+                    className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${PLACEHOLDER_GRADIENTS[index]} transition-transform duration-500 group-hover:scale-105`}
+                  >
+                    <p className="p-8 text-center font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-widest text-[var(--color-outline)]">
+                      {item.title} Photo Placeholder
+                    </p>
+                  </div>
+
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-[var(--color-navy-deep)]/55 via-transparent to-transparent p-6"
+                  >
+                    <div>
+                      <span className="mb-1 block font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-clinical-blue)]">
+                        {item.label}
+                      </span>
+                      <h3 className="font-[family-name:var(--font-playfair)] text-[18px] font-medium text-white">
+                        {item.title}
+                      </h3>
+                    </div>
+                  </div>
+                </div>
+              </AnimatedReveal>
+            ))}
+          </div>
+        )}
       </Container>
     </section>
   );

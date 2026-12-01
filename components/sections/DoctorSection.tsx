@@ -26,21 +26,21 @@ export function DoctorSection() {
   return (
     <section
       aria-labelledby="doctor-heading"
-      className="w-full overflow-x-clip bg-[var(--color-surface-ivory)] py-16 sm:py-20 lg:py-28"
+      className="w-full overflow-x-clip bg-[var(--color-surface-ivory)] py-10 md:py-20 lg:py-28"
     >
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-[42fr_58fr] md:gap-12 lg:grid-cols-[40fr_60fr] lg:gap-16">
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[42fr_58fr] md:gap-12 lg:grid-cols-[40fr_60fr] lg:gap-16">
           {/* Portrait Column (40% on desktop) */}
-          <div className="mx-auto w-full max-w-[340px] md:max-w-none">
+          <div className="mx-auto w-full max-w-[260px] md:max-w-none">
             <motion.div {...reveal(0, 22, 0.65)} className="relative">
               {/* Arch-shaped container with sage-green background */}
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-t-full rounded-b-[24px] bg-[#DCE5DF]">
+              <div className="relative aspect-[5/4] w-full overflow-hidden rounded-t-full rounded-b-[20px] bg-[#DCE5DF] md:aspect-[3/4] md:rounded-b-[24px]">
                 <Image
                   src="/images/dr-alfia-portrait.webp"
                   alt={`${CLINIC_CONFIG.doctor.name} — ${CLINIC_CONFIG.doctor.role} at ${CLINIC_CONFIG.brand.name}`}
                   fill
                   loading="lazy"
-                  sizes="(max-width: 767px) 340px, (max-width: 1023px) 42vw, 480px"
+                  sizes="(max-width: 767px) 260px, (max-width: 1023px) 42vw, 480px"
                   className="object-cover object-top"
                 />
               </div>
@@ -51,7 +51,7 @@ export function DoctorSection() {
           <div className="flex flex-col items-center text-center md:items-start md:text-left lg:pl-4">
             <motion.span
               {...reveal(0.05, 12, 0.45)}
-              className="mb-4 inline-flex items-center gap-2 font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-teal-dark)]"
+              className="mb-2 inline-flex items-center gap-2 font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-teal-dark)] md:mb-4"
             >
               MEET YOUR DOCTOR
             </motion.span>
@@ -59,7 +59,7 @@ export function DoctorSection() {
             <motion.h2
               id="doctor-heading"
               {...reveal(0.12, 16, 0.55)}
-              className="mb-5 font-[family-name:var(--font-playfair)] text-[clamp(2rem,4vw,3.35rem)] font-normal leading-[1.12] tracking-tight text-[var(--color-navy-deep)]"
+              className="mb-2.5 font-[family-name:var(--font-playfair)] text-[clamp(1.85rem,4vw,3.35rem)] font-normal leading-[1.12] tracking-tight text-[var(--color-navy-deep)] md:mb-5"
             >
               Care That Begins With{" "}
               <span className="italic font-normal text-[var(--color-teal)]">
@@ -69,7 +69,7 @@ export function DoctorSection() {
 
             <motion.p
               {...reveal(0.2, 14, 0.5)}
-              className="mb-9 font-[family-name:var(--font-manrope)] text-[clamp(0.95rem,1.4vw,1.0625rem)] font-medium tracking-[0.01em] text-[var(--color-muted)]"
+              className="mb-5 font-[family-name:var(--font-manrope)] text-[clamp(0.9rem,1.4vw,1.0625rem)] font-medium tracking-[0.01em] text-[var(--color-muted)] md:mb-9"
             >
               <span className="font-semibold text-[var(--color-navy)]">
                 {CLINIC_CONFIG.doctor.name}

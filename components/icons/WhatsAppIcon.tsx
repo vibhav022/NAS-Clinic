@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 interface WhatsAppIconProps {
   className?: string;
   "aria-hidden"?: boolean | "true" | "false";
@@ -11,6 +13,8 @@ export function WhatsAppIcon({
   size,
   gradient = false,
 }: WhatsAppIconProps) {
+  const gradientId = useId();
+
   return (
     <svg
       viewBox="0 0 48 48"
@@ -23,7 +27,7 @@ export function WhatsAppIcon({
     >
       {gradient && (
         <defs>
-          <linearGradient id="wa-gradient" x1="24" y1="2" x2="24" y2="46" gradientUnits="userSpaceOnUse">
+          <linearGradient id={gradientId} x1="24" y1="2" x2="24" y2="46" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#61FD7D" />
             <stop offset="100%" stopColor="#2BB826" />
           </linearGradient>
@@ -35,7 +39,7 @@ export function WhatsAppIcon({
         cx="24"
         cy="24"
         r="22"
-        fill={gradient ? "url(#wa-gradient)" : "currentColor"}
+        fill={gradient ? `url(#${gradientId})` : "currentColor"}
       />
 
       {/* Official WhatsApp phone/chat path in white */}

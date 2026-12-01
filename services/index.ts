@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000/api";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api";
 
 export class ApiError extends Error {
   public readonly status: number;
@@ -25,13 +25,15 @@ async function requestJson<TResponse>(
   path: string,
   options: RequestInit = {}
 ): Promise<TResponse> {
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       credentials: "include",
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(options.headers ?? {}),
       },
     });
@@ -129,12 +131,30 @@ export interface AdminUser {
   role: "clinic_admin" | "super_admin";
 }
 
+export type ClinicStatusMode = "follow_hours" | "force_open" | "force_closed";
+
+export interface ClinicStatusData {
+  mode: ClinicStatusMode;
+  effectiveMode: ClinicStatusMode;
+  isOpen: boolean | null;
+  statusLabel: string;
+  detail: string;
+  hoursConfirmed: boolean;
+  closureMessage: string;
+  overrideExpiresAt: string | null;
+  timezone: string;
+  updatedAt: string;
+}
+
 export interface AdminDashboardStats {
   totalAppointments: number;
   pendingAppointments: number;
   confirmedAppointments: number;
+  completedAppointments: number;
   todaysAppointments: number;
   newEnquiries: number;
+  publishedGalleryCount: number;
+  clinicStatus: ClinicStatusData;
 }
 
 export type AppointmentStatus =
@@ -161,7 +181,8 @@ export interface AdminAppointmentRecord {
   createdAt: string;
 }
 
-export type EnquiryStatus = "new" | "reviewed" | "resolved";
+export type EnquiryStatus = "new" | "contacted" | "reviewed" | "resolved";
+export type EnquirySource = "website" | "phone" | "whatsapp" | "walk-in";
 
 export interface AdminEnquiryRecord {
   _id: string;
@@ -170,8 +191,21 @@ export interface AdminEnquiryRecord {
   email: string;
   subject: string;
   message: string;
+  source: EnquirySource;
   status: EnquiryStatus;
   createdAt: string;
+}
+
+export interface GalleryItemRecord {
+  _id: string;
+  title: string;
+  altText: string;
+  label: string;
+  imageUrl: string;
+  order: number;
+  isPublished?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 interface PaginatedData<T> {
@@ -199,21 +233,44 @@ export function adminLogout() {
 }
 
 export function fetchCurrentAdmin() {
-  return requestJson<{ success: true; data: AdminUser }>("/auth/me");
+  return requestJson<{ success: true; data: AdminUser }>("/auth/me", {
+    cache: "no-store",
+  });
 }
 
 export function fetchAdminDashboard() {
   return requestJson<{ success: true; data: AdminDashboardStats }>(
-    "/admin/dashboard"
+    "/admin/dashboard",
+    { cache: "no-store" }
   );
 }
 
-export function fetchAdminAppointments(status?: string) {
-  const query = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
+export interface AdminListParams {
+  status?: string;
+  mode?: string;
+  source?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+function buildQuery(params: AdminListParams): string {
+  const qs = new URLSearchParams();
+  if (params.status && params.status !== "all") qs.set("status", params.status);
+  if (params.mode && params.mode !== "all") qs.set("mode", params.mode);
+  if (params.source && params.source !== "all") qs.set("source", params.source);
+  if (params.search?.trim()) qs.set("search", params.search.trim());
+  if (params.page && params.page > 1) qs.set("page", String(params.page));
+  if (params.limit) qs.set("limit", String(params.limit));
+  const str = qs.toString();
+  return str ? `?${str}` : "";
+}
+
+export function fetchAdminAppointments(params: AdminListParams = {}) {
   return requestJson<{
     success: true;
     data: PaginatedData<AdminAppointmentRecord>;
-  }>(`/admin/appointments${query}`);
+  }>(`/admin/appointments${buildQuery(params)}`, { cache: "no-store" });
 }
 
 export function updateAdminAppointmentStatus(
@@ -229,12 +286,29 @@ export function updateAdminAppointmentStatus(
   );
 }
 
-export function fetchAdminEnquiries(status?: string) {
-  const query = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
+export function fetchAdminEnquiries(params: AdminListParams = {}) {
   return requestJson<{
     success: true;
     data: PaginatedData<AdminEnquiryRecord>;
-  }>(`/admin/enquiries${query}`);
+  }>(`/admin/enquiries${buildQuery(params)}`, { cache: "no-store" });
+}
+
+export function createManualAdminEnquiry(payload: {
+  name: string;
+  phone: string;
+  email?: string;
+  subject: string;
+  message: string;
+  source: EnquirySource;
+  status?: EnquiryStatus;
+}) {
+  return requestJson<{ success: true; data: AdminEnquiryRecord }>(
+    "/admin/enquiries",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
 }
 
 export function updateAdminEnquiryStatus(id: string, status: EnquiryStatus) {
@@ -244,5 +318,98 @@ export function updateAdminEnquiryStatus(id: string, status: EnquiryStatus) {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }
+  );
+}
+
+export function fetchAdminGallery() {
+  return requestJson<{ success: true; data: { items: GalleryItemRecord[] } }>(
+    "/admin/gallery",
+    { cache: "no-store" }
+  );
+}
+
+export function uploadAdminGalleryImage(formData: FormData) {
+  return requestJson<{ success: true; data: GalleryItemRecord }>(
+    "/admin/gallery",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export function updateAdminGalleryItem(
+  id: string,
+  payload:
+    | FormData
+    | {
+        title?: string;
+        altText?: string;
+        label?: string;
+        isPublished?: boolean;
+        order?: number;
+      }
+) {
+  return requestJson<{ success: true; data: GalleryItemRecord }>(
+    `/admin/gallery/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: payload instanceof FormData ? payload : JSON.stringify(payload),
+    }
+  );
+}
+
+export function reorderAdminGallery(ids: string[]) {
+  return requestJson<{ success: true; data: { items: GalleryItemRecord[] } }>(
+    "/admin/gallery/reorder",
+    {
+      method: "PATCH",
+      body: JSON.stringify({ ids }),
+    }
+  );
+}
+
+export function deleteAdminGalleryItem(id: string) {
+  return requestJson<{ success: true; data: { deletedId: string } }>(
+    `/admin/gallery/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  );
+}
+
+export function fetchPublicGallery() {
+  return requestJson<{ success: true; data: { items: GalleryItemRecord[] } }>(
+    "/gallery",
+    { cache: "no-store" }
+  );
+}
+
+export function fetchAdminClinicStatus() {
+  return requestJson<{ success: true; data: ClinicStatusData }>(
+    "/admin/clinic-status",
+    { cache: "no-store" }
+  );
+}
+
+export function updateAdminClinicStatus(payload: {
+  mode: ClinicStatusMode;
+  hoursConfirmed?: boolean;
+  closureMessage?: string;
+  overrideExpiresAt?: string | null;
+}) {
+  return requestJson<{ success: true; data: ClinicStatusData }>(
+    "/admin/clinic-status",
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function fetchPublicClinicStatus() {
+  return requestJson<{ success: true; data: ClinicStatusData }>(
+    "/clinic-status",
+    { cache: "no-store" }
   );
 }

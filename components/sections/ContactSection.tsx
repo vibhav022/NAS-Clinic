@@ -1,6 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { PrimaryButton } from "@/components/ui/Button";
+import { ClinicStatusBadge } from "@/components/ui/ClinicStatusBadge";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -32,32 +33,32 @@ export function ContactSection() {
   return (
     <section
       aria-labelledby="contact-heading"
-      className="w-full bg-[var(--color-surface-ivory)] py-20"
+      className="w-full bg-[var(--color-surface-ivory)] py-10 md:py-20"
     >
       <Container>
-        <div className="grid grid-cols-1 items-stretch gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-6 md:gap-12 lg:grid-cols-12">
           {/* Contact Info Card */}
           <AnimatedReveal className="lg:col-span-5">
-            <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-border-hairline)] bg-white p-8 shadow-sm lg:p-10">
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--color-border-hairline)] bg-white p-5 shadow-sm md:p-8 lg:p-10">
               <div>
-                <SectionLabel className="mb-3">Find Us</SectionLabel>
-                <EditorialHeading as="h2" id="contact-heading" className="mb-7">
+                <SectionLabel className="mb-2 md:mb-3">Find Us</SectionLabel>
+                <EditorialHeading as="h2" id="contact-heading" className="mb-5 md:mb-7">
                   Our Coimbatore{" "}
                   <span className="italic font-normal">Sanctuary.</span>
                 </EditorialHeading>
 
-                <div className="space-y-6">
+                <div className="space-y-4 md:space-y-6">
                   {CONTACT_ITEMS.map((item) => (
-                    <div key={item.label} className="flex items-start gap-4">
+                    <div key={item.label} className="flex items-start gap-3.5 md:gap-4">
                       <item.icon
                         aria-hidden="true"
                         className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-teal)]"
                       />
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <h3 className="font-[family-name:var(--font-manrope)] text-[13px] font-semibold text-[var(--color-navy)]">
                           {item.label}
                         </h3>
-                        <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--color-muted)]">
+                        <p className="mt-0.5 break-words text-[13.5px] leading-relaxed text-[var(--color-muted)] md:text-[14px]">
                           {item.value}
                         </p>
                       </div>
@@ -65,7 +66,8 @@ export function ContactSection() {
                   ))}
 
                   {/* Hours */}
-                  <div className="rounded-xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)] p-4 text-[13px]">
+                  <div className="space-y-3 rounded-xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)] p-4 text-[13px]">
+                    <ClinicStatusBadge variant="light" className="border-0 bg-white/80 p-2.5" />
                     <p className="font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-wider text-[var(--color-teal-dark)]">
                       Clinic Consultation Hours
                     </p>
@@ -82,11 +84,12 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <div className="mt-8 border-t border-[var(--color-border-hairline)] pt-7">
+              <div className="mt-6 border-t border-[var(--color-border-hairline)] pt-5 md:mt-8 md:pt-7">
                 <PrimaryButton
                   href={CLINIC_CONFIG.location.mapDirectionsUrl}
                   external
                   size="md"
+                  className="min-h-[44px] w-full justify-between md:w-auto"
                 >
                   Get Directions
                 </PrimaryButton>
@@ -99,11 +102,11 @@ export function ContactSection() {
             delay={THEME_CONFIG.motion.staggerDelay}
             className="lg:col-span-7"
           >
-            <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-container)] shadow-sm lg:h-full">
+            <div className="relative min-h-[300px] overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-container)] shadow-sm md:min-h-[420px] lg:h-full">
               <iframe
                 title="NAS Homoeopathy & Aesthetic Clinic Location Map"
                 src={CLINIC_CONFIG.location.mapEmbedUrl}
-                className="h-full min-h-[420px] w-full border-0"
+                className="h-full min-h-[300px] w-full border-0 md:min-h-[420px]"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen

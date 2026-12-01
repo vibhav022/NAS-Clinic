@@ -56,16 +56,19 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-6 sm:pt-4 pointer-events-none">
+    <header className="sticky top-0 z-50 w-full px-4 pt-3 md:px-6 md:pt-4 pointer-events-none">
       <div
         className={cn(
-          "pointer-events-auto mx-auto flex h-16 sm:h-[72px] max-w-[1320px] items-center justify-between gap-4 rounded-full px-4 sm:px-6 transition-all duration-300 ease-out border",
+          "pointer-events-auto mx-auto flex h-14 md:h-[72px] max-w-[1320px] items-center justify-between gap-4 rounded-full px-4 md:px-6 transition-all duration-300 ease-out border",
           isScrolled
             ? "border-[var(--color-border-hairline)] bg-white/90 shadow-[0_10px_32px_rgba(8,38,66,0.10)] backdrop-blur-xl"
             : "border-white/80 bg-white/95 shadow-[0_6px_24px_rgba(8,38,66,0.06)] backdrop-blur-md"
         )}
       >
-        <BrandMark variant="dark" />
+        <BrandMark
+          variant="dark"
+          imageClassName="max-md:h-11 md:h-14 -translate-y-0.5 md:-translate-y-1"
+        />
 
         {/* Desktop Navigation */}
         <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-6">
@@ -224,7 +227,7 @@ export function Navbar() {
             aria-expanded={isMobileOpen}
             aria-controls="mobile-navigation-drawer"
             onClick={() => setIsMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border-hairline)] bg-white text-[var(--color-navy)] xl:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-hairline)] bg-white text-[var(--color-navy)] md:h-10 md:w-10 md:rounded-lg xl:hidden"
           >
             {isMobileOpen ? (
               <X aria-hidden="true" className="h-5 w-5" />

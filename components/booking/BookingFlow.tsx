@@ -224,10 +224,6 @@ export function BookingFlow() {
     setErrors({});
     setIsSubmitting(true);
 
-    // Open blank tab synchronously on user click to avoid popup blockers
-    const whatsappWindow = window.open("", "_blank", "noopener,noreferrer");
-    let reference: string | undefined;
-
     try {
       const response = await createAppointment({
         service: values.service,
@@ -240,19 +236,15 @@ export function BookingFlow() {
         reminderOptIn: values.reminderOptIn,
         notes: values.notes.trim(),
       });
-      reference = response.data.bookingReference;
-      setBookingRef(reference);
-    } catch {
-      // Proceed to WhatsApp even if the backend API is unreachable
+      setBookingRef(response.data.bookingReference);
+    } catch (error) {
+      setSubmitError(
+        error instanceof ApiError
+          ? error.message
+          : "Unable to submit your appointment request right now. Your details are preserved below — please try again or contact us directly."
+      );
     } finally {
       setIsSubmitting(false);
-    }
-
-    const whatsappUrl = buildWhatsAppBookingUrl(reference);
-    if (whatsappWindow && !whatsappWindow.closed) {
-      whatsappWindow.location.href = whatsappUrl;
-    } else {
-      window.location.href = whatsappUrl;
     }
   }
 
@@ -270,10 +262,11 @@ export function BookingFlow() {
           </div>
           <div>
             <h2 className="font-[family-name:var(--font-playfair)] text-[26px] font-semibold text-emerald-950">
-              Appointment Confirmed
+              Appointment request received
             </h2>
             <p className="text-[13px] text-emerald-800">
-              Your consultation with {CLINIC_CONFIG.doctor.name} is scheduled.
+              Our clinic team will review your request and confirm your slot with{" "}
+              {CLINIC_CONFIG.doctor.name} shortly.
             </p>
           </div>
         </div>
@@ -563,16 +556,24 @@ export function BookingFlow() {
             />
             <div>
               <p>{submitError}</p>
-              <a
-                href={CLINIC_CONFIG.getWhatsAppUrl(
-                  `Hello NAS Clinic, I would like to book ${selectedServiceLabel} (${values.mode}) on ${values.preferredDate} at ${values.preferredTime || "an available slot"}. Name: ${values.name.trim()}`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-block font-semibold underline underline-offset-2"
-              >
-                Book directly on WhatsApp instead
-              </a>
+              <div className="mt-2 flex flex-wrap gap-4">
+                <a
+                  href={CLINIC_CONFIG.contact.phoneHref}
+                  className="inline-block font-semibold underline underline-offset-2"
+                >
+                  Call {CLINIC_CONFIG.contact.phoneDisplay}
+                </a>
+                <a
+                  href={CLINIC_CONFIG.getWhatsAppUrl(
+                    `Hello NAS Clinic, I would like to book ${selectedServiceLabel} (${values.mode}) on ${values.preferredDate} at ${values.preferredTime || "an available slot"}. Name: ${values.name.trim()}`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block font-semibold underline underline-offset-2"
+                >
+                  Book on WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         )}

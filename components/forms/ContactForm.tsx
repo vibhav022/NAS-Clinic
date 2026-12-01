@@ -152,16 +152,24 @@ export function ContactForm() {
           />
           <div>
             <p>{submitError}</p>
-            <a
-              href={CLINIC_CONFIG.getWhatsAppUrl(
-                `Hello NAS Clinic, I would like to enquire: ${values.message.trim()}`
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 inline-block font-semibold underline underline-offset-2"
-            >
-              Message us on WhatsApp instead
-            </a>
+            <div className="mt-2 flex flex-wrap gap-4">
+              <a
+                href={CLINIC_CONFIG.contact.phoneHref}
+                className="inline-block font-semibold underline underline-offset-2"
+              >
+                Call {CLINIC_CONFIG.contact.phoneDisplay}
+              </a>
+              <a
+                href={CLINIC_CONFIG.getWhatsAppUrl(
+                  `Hello NAS Clinic, I would like to enquire: ${values.message.trim()}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block font-semibold underline underline-offset-2"
+              >
+                Message on WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       )}

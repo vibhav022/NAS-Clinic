@@ -1,4 +1,4 @@
-import type { FooterLinkItem, NavItem } from "@/types";
+﻿import type { FooterLinkItem, NavItem } from "@/types";
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
@@ -24,13 +24,13 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
       },
       {
         label: "Skin & Aesthetics",
-        description: "Clinical dermatology, peels & rejuvenation",
+        description: "Clinical skin & aesthetics, peels & rejuvenation",
         href: "/skin-aesthetics",
         isImplemented: true,
       },
       {
         label: "Hair & Scalp Care",
-        description: "Targeted trichology and scalp restoration",
+        description: "Targeted hair & scalp and scalp restoration",
         href: "/hair-care",
         isImplemented: true,
       },

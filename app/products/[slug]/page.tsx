@@ -58,7 +58,7 @@ export default async function ProductDetailPage({
         <Container>
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
             {/* Product Image */}
-            <div className="lg:col-span-5">
+            <div className="space-y-4 lg:col-span-5">
               <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-gradient-to-br from-[var(--color-warm-beige)] to-[var(--color-clinical-blue)]/25">
                 {product.imageSrc ? (
                   <Image
@@ -67,12 +67,12 @@ export default async function ProductDetailPage({
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-contain p-6"
+                    className="object-contain p-4"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
                     <p className="p-8 text-center font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-widest text-[var(--color-outline)]">
-                      {product.name} Photo Placeholder
+                      {product.name}
                     </p>
                   </div>
                 )}
@@ -80,6 +80,18 @@ export default async function ProductDetailPage({
                   {product.badge}
                 </span>
               </div>
+
+              {product.secondaryImageSrc ? (
+                <div className="overflow-hidden rounded-2xl border border-[#A38256]/25 bg-[var(--color-surface-ivory)] p-3">
+                  <Image
+                    src={product.secondaryImageSrc}
+                    alt={product.secondaryImageAlt ?? product.name}
+                    width={724}
+                    height={905}
+                    className="h-auto w-full rounded-xl object-contain"
+                  />
+                </div>
+              ) : null}
             </div>
 
             {/* Product Details */}

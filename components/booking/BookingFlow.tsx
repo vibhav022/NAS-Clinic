@@ -52,7 +52,7 @@ const SERVICES = [
   {
     id: "hair-care",
     title: "Hair & Scalp Care",
-    description: "Trichology diagnostics & targeted scalp restoration protocols.",
+    description: "Hair & Scalp diagnostics & targeted scalp restoration protocols.",
     icon: Wind,
     accent: "from-amber-50 to-yellow-50",
     iconColor: "text-amber-700",
@@ -117,10 +117,17 @@ function normalisePhoneDigits(raw: string): string {
 
 export function BookingFlow() {
   const searchParams = useSearchParams();
-  const initialMode =
-    searchParams.get("mode") === "online" ? "online" : "in-clinic";
-  const initialService =
-    initialMode === "online" ? "online" : "homoeopathy";
+  const modeParam = searchParams.get("mode");
+  const serviceParam = searchParams.get("service");
+
+  const initialMode = modeParam === "online" ? "online" : "in-clinic";
+  const isValidService =
+    serviceParam !== null && SERVICES.some((s) => s.id === serviceParam);
+  const initialService = isValidService
+    ? serviceParam
+    : initialMode === "online"
+      ? "online"
+      : "homoeopathy";
 
   const upcomingDays = useMemo(() => getUpcomingDays(14), []);
   const initialDate = upcomingDays[0]?.dateStr ?? getTodayIST();
@@ -205,7 +212,6 @@ export function BookingFlow() {
       `Patient: ${values.name.trim()}`,
       `Phone: ${normalisePhoneDigits(values.phone)}`,
       `Email: ${values.email.trim().toLowerCase()}`,
-      values.notes.trim() ? `Notes: ${values.notes.trim()}` : null,
     ].filter(Boolean);
 
     return CLINIC_CONFIG.getWhatsAppUrl(lines.join("\n"));
@@ -241,7 +247,7 @@ export function BookingFlow() {
       setSubmitError(
         error instanceof ApiError
           ? error.message
-          : "Unable to submit your appointment request right now. Your details are preserved below — please try again or contact us directly."
+          : "Unable to submit your appointment request right now. Your details are preserved below â€” please try again or contact us directly."
       );
     } finally {
       setIsSubmitting(false);
@@ -502,7 +508,7 @@ export function BookingFlow() {
       <section className="rounded-2xl border border-[var(--color-border-hairline)] bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div>
           <p className="mb-1 font-[family-name:var(--font-manrope)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-teal-dark)]">
-            Step 2 · Select Date &amp; Time Slot
+            Step 2 Â· Select Date &amp; Time Slot
           </p>
           <p className="text-[14px] text-[var(--color-muted)]">
             Choose your preferred consultation slot with Dr. Alfia.
@@ -539,7 +545,7 @@ export function BookingFlow() {
       {/* Step 3: Patient Details */}
       <div className="rounded-2xl border border-[var(--color-border-hairline)] bg-white p-6 sm:p-8 shadow-sm">
         <p className="mb-1 font-[family-name:var(--font-manrope)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-teal-dark)]">
-          Step 3 · Patient Details
+          Step 3 Â· Patient Details
         </p>
         <p className="mb-6 text-[14px] text-[var(--color-muted)]">
           Provide your contact details so our reception can confirm your slot.

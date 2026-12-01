@@ -27,9 +27,6 @@ export function FooterContact() {
           />
           <span className="leading-relaxed">
             <span className="block">{CLINIC_CONFIG.location.fullAddress}</span>
-            <span className="mt-0.5 block text-[12px] text-white/55 group-hover:text-white/75">
-              {CLINIC_CONFIG.location.landmark}
-            </span>
           </span>
         </a>
 

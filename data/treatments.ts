@@ -1,4 +1,4 @@
-import type { TreatmentCardData } from "@/types";
+﻿import type { TreatmentCardData } from "@/types";
 
 export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
   fullDescription: string;
@@ -14,7 +14,7 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
     description:
       "Personalised constitutional mapping addressing chronic skin ailments, autoimmune flare-ups, and systemic vitality.",
     fullDescription:
-      "Classical homoeopathy at NAS Clinic is a deeply personalised, root-cause approach to healing. Dr. Alfia conducts thorough constitutional case-taking — exploring your medical history, lifestyle, emotional patterns, and physical symptoms — to select a single, precisely indicated remedy that stimulates your body's innate healing intelligence.",
+      "Classical homoeopathy at NAS Clinic is a deeply personalised, root-cause approach to healing. Dr. Alfia conducts thorough constitutional case-taking â€” exploring your medical history, lifestyle, emotional patterns, and physical symptoms â€” to select a single, precisely indicated remedy that stimulates your body's innate healing intelligence.",
     highlights: [
       "Chronic Disease Reversal",
       "Constitutional Analysis",
@@ -41,7 +41,7 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
       {
         step: "Constitutional Case-Taking",
         description:
-          "A 45–60 minute in-depth consultation exploring your complete medical, emotional, and lifestyle history.",
+          "A 45â€“60 minute in-depth consultation exploring your complete medical, emotional, and lifestyle history.",
       },
       {
         step: "Remedy Selection",
@@ -72,7 +72,7 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
       },
     ],
     imageSrc: "/images/hero-clinic-placeholder.svg",
-    imageAlt: "Homoeopathic medicine preparation — NAS Clinic",
+    imageAlt: "Homoeopathic medicine preparation â€” NAS Clinic",
     href: "/homoeopathy",
   },
 
@@ -81,9 +81,9 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
     category: "Aesthetics",
     title: "Skin & Aesthetic Treatments",
     description:
-      "Evidence-driven dermatological protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
+      "Evidence-driven aesthetic protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
     fullDescription:
-      "NAS Clinic's aesthetic suite combines evidence-based clinical dermatology with the warmth of personalised care. Every procedure begins with a thorough dermoscopic skin analysis by Dr. Alfia — ensuring the protocol chosen precisely matches your skin's condition, barrier tolerance, and aesthetic goals.",
+      "NAS Clinic's aesthetic suite combines evidence-based clinical skin & aesthetics with the warmth of personalised care. Every procedure begins with a thorough dermoscopic skin analysis by Dr. Alfia â€” ensuring the protocol chosen precisely matches your skin's condition, barrier tolerance, and aesthetic goals.",
     highlights: [
       "HydraFacial MD Protocol",
       "Chemical Peels & Pigmentation",
@@ -114,7 +114,7 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
       {
         step: "Personalised Protocol Design",
         description:
-          "Dr. Alfia designs a staged treatment plan — selecting the right procedure, peel depth, or hydration protocol for your skin.",
+          "Dr. Alfia designs a staged treatment plan â€” selecting the right procedure, peel depth, or hydration protocol for your skin.",
       },
       {
         step: "Treatment & Home Care",
@@ -136,29 +136,29 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
       {
         question: "Is there any downtime after aesthetic procedures?",
         answer:
-          "Most procedures at NAS Clinic involve minimal to no downtime. Superficial peels may cause 2–3 days of mild flaking. Dr. Alfia will prepare you fully before any treatment.",
+          "Most procedures at NAS Clinic involve minimal to no downtime. Superficial peels may cause 2â€“3 days of mild flaking. Dr. Alfia will prepare you fully before any treatment.",
       },
     ],
     imageSrc: "/images/hero-clinic-placeholder.svg",
-    imageAlt: "Clinical aesthetic skin treatment — NAS Clinic",
+    imageAlt: "Clinical aesthetic skin treatment â€” NAS Clinic",
     href: "/skin-aesthetics",
   },
 
   "hair-care": {
     slug: "hair-care",
-    category: "Trichology",
+    category: "Hair & Scalp",
     title: "Hair & Scalp Care",
     description:
       "Advanced follicle diagnostics combined with constitutional nourishment and targeted scalp therapies for density and health.",
     fullDescription:
-      "At NAS Clinic, hair and scalp care is approached from both the inside and outside. Dr. Alfia evaluates the internal constitutional causes of hair loss — including hormonal imbalances, nutritional deficiencies, and autoimmune triggers — while delivering targeted trichological treatments that restore follicular vitality and scalp health.",
+      "At NAS Clinic, hair and scalp care is approached from both the inside and outside. Dr. Alfia evaluates the internal constitutional causes of hair loss â€” including hormonal imbalances, nutritional deficiencies, and autoimmune triggers â€” while delivering targeted hair & scalp treatments that restore follicular vitality and scalp health.",
     highlights: [
-      "Regenerative Scalp Therapies",
-      "Hair Fall & Alopecia Control",
-      "Follicular Vitality Infusions",
+      "OLT (Oxygen Laser Therapy)",
+      "Hair Mesotherapy",
+      "High Frequency Scalp Comb",
     ],
     benefits: [
-      "Root-cause approach combining homoeopathy and trichology",
+      "Root-cause approach combining homoeopathy and hair & scalp",
       "Detailed scalp diagnostic analysis",
       "Addresses androgenetic, telogen effluvium, and alopecia areata",
       "Strengthens hair shaft and improves density",
@@ -199,11 +199,11 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
       {
         question: "How soon will I see results?",
         answer:
-          "Most patients notice a reduction in hair fall within 6–10 weeks. Significant regrowth takes 3–6 months of consistent treatment depending on the underlying cause.",
+          "Most patients notice a reduction in hair fall within 6â€“10 weeks. Significant regrowth takes 3â€“6 months of consistent treatment depending on the underlying cause.",
       },
     ],
     imageSrc: "/images/hero-clinic-placeholder.svg",
-    imageAlt: "Hair and scalp care treatment — NAS Clinic",
+    imageAlt: "Hair and scalp care treatment â€” NAS Clinic",
     href: "/hair-care",
   },
 };

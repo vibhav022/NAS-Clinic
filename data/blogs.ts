@@ -1,4 +1,4 @@
-export interface BlogPost {
+﻿export interface BlogPost {
   slug: string;
   category: string;
   title: string;
@@ -20,7 +20,7 @@ export const BLOG_POSTS: BlogPost[] = [
     sections: [
       {
         heading: "Looking Beyond Isolated Symptoms",
-        body: "In classical homoeopathy, two individuals with the same clinical diagnosis — such as eczema or recurrent urticaria — may receive entirely different remedies. Rather than suppressing surface flare-ups, constitutional case-taking evaluates how your body responds as an integrated whole.",
+        body: "In classical homoeopathy, two individuals with the same clinical diagnosis â€” such as eczema or recurrent urticaria â€” may receive entirely different remedies. Rather than suppressing surface flare-ups, constitutional case-taking evaluates how your body responds as an integrated whole.",
       },
       {
         heading: "What Happens During Your First Consultation",
@@ -62,10 +62,10 @@ export const BLOG_POSTS: BlogPost[] = [
     sections: [
       {
         heading: "More Than Just a Topical Concern",
-        body: "Hair follicles are highly sensitive to internal shifts — including thyroid fluctuations, iron or micronutrient depletion, post-partum changes, and chronic stress. Topical serums alone rarely resolve shedding if internal drivers remain unaddressed.",
+        body: "Hair follicles are highly sensitive to internal shifts â€” including thyroid fluctuations, iron or micronutrient depletion, post-partum changes, and chronic stress. Topical serums alone rarely resolve shedding if internal drivers remain unaddressed.",
       },
       {
-        heading: "Combining Trichology and Homoeopathy",
+        heading: "Combining Hair & Scalp and Homoeopathy",
         body: "Pairing high-resolution scalp diagnostics with constitutional homoeopathic care and restorative nutrition helps support both the follicle environment and systemic equilibrium.",
       },
     ],

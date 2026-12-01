@@ -25,11 +25,11 @@ const TREATMENTS = [
   {
     slug: "skin-aesthetics",
     category: "Aesthetics",
-    title: "Clinical Dermatology & Rejuvenation",
+    title: "Clinical Skin & Aesthetic Rejuvenation",
     image: "/images/services/aesthetics.jpg",
-    imageAlt: "HydraFacial and clinical dermatology treatment at NAS Clinic",
+    imageAlt: "HydraFacial and clinical skin & aesthetics treatment at NAS Clinic",
     description:
-      "Evidence-driven dermatological protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
+      "Evidence-driven aesthetic protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
     highlights: [
       "HydraFacial MD Protocol",
       "Chemical Peels & Pigmentation",
@@ -39,16 +39,16 @@ const TREATMENTS = [
   },
   {
     slug: "hair-care",
-    category: "Trichology",
+    category: "Hair & Scalp",
     title: "Targeted Hair & Scalp Care",
-    image: "/images/services/trichology.jpg",
-    imageAlt: "Targeted trichology scalp analysis and hair care at NAS Clinic",
+    image: "/images/services/hair-scalp.jpg",
+    imageAlt: "Targeted scalp analysis and hair care at NAS Clinic",
     description:
-      "Advanced follicle diagnostics combined with peptide micro-infusions and constitutional nourishment for density.",
+      "Doctor-guided scalp diagnostics combined with OLT, mesotherapy, and constitutional homoeopathic nourishment.",
     highlights: [
-      "Regenerative Scalp Therapies",
-      "Hair Fall & Alopecia Control",
-      "Follicular Vitality Infusions",
+      "OLT (Oxygen Laser Therapy)",
+      "Hair Mesotherapy",
+      "High Frequency Scalp Comb",
     ],
     href: "/hair-care",
   },

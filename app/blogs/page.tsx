@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
@@ -27,7 +27,7 @@ export default function BlogsPage() {
               <span className="italic font-normal">Holistic Care.</span>
             </>
           }
-          subtitle="Educational perspectives on constitutional homoeopathy, clinical dermatology, and mindful self-care."
+          subtitle="Educational perspectives on constitutional homoeopathy, clinical skin & aesthetics, and mindful self-care."
         />
       </div>
 

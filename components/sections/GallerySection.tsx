@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
@@ -30,7 +30,7 @@ const FALLBACK_GALLERY_ITEMS = [
   {
     id: "diagnostic",
     label: "Diagnostics",
-    title: "Clinical Dermatology Diagnostic Center",
+    title: "Clinical Skin & Aesthetics Diagnostic Center",
     colSpan: "md:col-span-8",
   },
 ];

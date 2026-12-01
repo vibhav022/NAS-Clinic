@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Calendar, PackageCheck, Video } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
@@ -55,7 +55,7 @@ export default function OnlineConsultationPage() {
               <span className="italic font-normal">Wherever You Are.</span>
             </>
           }
-          subtitle="Experience Dr. Alfia's unhurried constitutional homoeopathy, thyroid & hormonal wellness, and dermatological guidance from the comfort of home."
+          subtitle="Experience Dr. Alfia's unhurried constitutional homoeopathy, thyroid & hormonal wellness, and aesthetic guidance from the comfort of home."
           actions={
             <>
               <PrimaryButton href="/book-appointment?mode=online" size="md">

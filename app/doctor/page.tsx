@@ -13,9 +13,9 @@ import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
 
 export const metadata: Metadata = {
-  title: "Dr. Alfia, BHMS, PGDCC, C.Derm. | NAS Homoeopathy & Aesthetic Clinic",
+  title: "Dr. Alfia N, BHMS, PGDCC, C.Derm. | NAS Homoeopathy & Aesthetic Clinic",
   description:
-    "Meet Dr. Alfia — Consultant Homoeopath & Clinical Aesthetician at NAS Homoeopathy & Aesthetic Clinic, R.S. Puram, Coimbatore.",
+    "Meet Dr. Alfia N — Homoeopathy Physician & Aesthetic Cosmetologist at NAS Homoeopathy & Aesthetic Clinic, R.S. Puram, Coimbatore.",
 };
 
 const CREDENTIALS = [
@@ -29,7 +29,7 @@ const CREDENTIALS = [
   },
   {
     code: "C.Derm.",
-    label: "Certificate in Dermatology",
+    label: "Certificate in Skin & Aesthetics",
   },
 ];
 
@@ -58,11 +58,11 @@ export default function DoctorPage() {
           label="Meet Your Doctor"
           title={
             <>
-              {CLINIC_CONFIG.doctor.name} — Care That Begins With{" "}
+              {CLINIC_CONFIG.doctor.name} â€” Care That Begins With{" "}
               <span className="italic font-normal">Understanding.</span>
             </>
           }
-          subtitle={`${CLINIC_CONFIG.doctor.credentials} · ${CLINIC_CONFIG.doctor.role}`}
+          subtitle={`${CLINIC_CONFIG.doctor.credentials} Â· ${CLINIC_CONFIG.doctor.role}`}
           actions={
             <>
               <PrimaryButton href="/book-appointment" size="md">
@@ -92,7 +92,7 @@ export default function DoctorPage() {
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-gradient-to-b from-[var(--color-warm-beige)] to-[var(--color-clinical-blue)]/40">
                   <Image
                     src="/images/dr-alfia-portrait.webp"
-                    alt={`${CLINIC_CONFIG.doctor.name} — ${CLINIC_CONFIG.doctor.role} at ${CLINIC_CONFIG.brand.name}`}
+                    alt={`${CLINIC_CONFIG.doctor.name} â€” ${CLINIC_CONFIG.doctor.role} at ${CLINIC_CONFIG.brand.name}`}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"
@@ -121,16 +121,16 @@ export default function DoctorPage() {
                 <div className="mb-8 space-y-4 text-[17px] leading-relaxed text-[var(--color-muted)]">
                   <p>
                     &ldquo;True clinical healing does not begin with a
-                    prescription or a laser protocol — it begins with listening.
+                    prescription or a laser protocol â€” it begins with listening.
                     Every patient arrives with a unique physiological
                     constitution, environmental history, and emotional
                     blueprint.&rdquo;
                   </p>
                   <p>
                     Holding postgraduate training in Clinical Cosmetology &amp;
-                    Dermatology alongside classical Homoeopathic medicine,{" "}
+                    Skin & Aesthetics alongside classical Homoeopathic medicine,{" "}
                     {CLINIC_CONFIG.doctor.name} uniquely resolves complex
-                    dermatological, trichological, and metabolic concerns from
+                    aesthetic, hair & scalp, and metabolic concerns from
                     both the cellular and root-constitutional dimension.
                   </p>
                 </div>

@@ -139,7 +139,7 @@ export function HeroSection() {
                   className="h-4 w-4 shrink-0 text-[var(--color-teal-dark)]"
                 />
                 <span className="font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-teal-dark)] md:text-[12px] md:tracking-[0.22em]">
-                  Personalised Care &middot; NAS Clinic
+                  NAS Homoeopathy and Aesthetic Clinic
                 </span>
                 <span
                   aria-hidden="true"
@@ -168,7 +168,7 @@ export function HeroSection() {
             <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2} inView={false}>
               <p className="mb-5 max-w-xl text-[15.5px] leading-[1.58] text-[var(--color-muted)] md:mb-8 md:text-[18px] md:leading-[1.65]">
                 Personalised homoeopathy, advanced aesthetics and holistic
-                wellness &mdash; designed around you.
+                wellness designed around you.
               </p>
             </AnimatedReveal>
 

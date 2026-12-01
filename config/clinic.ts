@@ -6,9 +6,9 @@ export const CLINIC_CONFIG = {
     tagline: "Holistic Healing Meets Modern Aesthetics.",
   },
   doctor: {
-    name: "Dr. Alfia",
+    name: "Dr. Alfia N",
     credentials: "BHMS, PGDCC, C.Derm.",
-    role: "Consultant Homoeopath & Clinical Aesthetician",
+    role: "Homoeopathy Physician & Aesthetic Cosmetologist",
   },
   contact: {
     phoneDisplay: "+91 9361973647",

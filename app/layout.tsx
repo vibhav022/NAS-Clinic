@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { DM_Sans, Manrope, Playfair_Display } from "next/font/google";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import { Footer } from "@/components/layout/Footer";
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: CLINIC_CONFIG.brand.name,
     description:
-      "Holistic Healing Meets Modern Aesthetics. Personalised homoeopathy, clinical dermatology, and wellness care in R.S. Puram, Coimbatore.",
+      "Holistic Healing Meets Modern Aesthetics. Personalised homoeopathy, clinical skin & aesthetics, and wellness care in R.S. Puram, Coimbatore.",
     type: "website",
     locale: "en_IN",
   },

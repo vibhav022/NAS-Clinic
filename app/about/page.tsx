@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { HeartHandshake, Microscope, ShieldCheck } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
@@ -14,7 +14,7 @@ import { THEME_CONFIG } from "@/config/theme";
 export const metadata: Metadata = {
   title: "About Us | NAS Homoeopathy & Aesthetic Clinic",
   description:
-    "Discover the philosophy behind NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore — where classical homoeopathy meets modern clinical aesthetics.",
+    "Discover the philosophy behind NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore â€” where classical homoeopathy meets modern clinical aesthetics.",
 };
 
 const STATS = [
@@ -34,7 +34,7 @@ const VALUES = [
     icon: ShieldCheck,
     title: "Clinical Integrity",
     description:
-      "Evidence-informed dermatological and trichological protocols delivered with transparency, realistic expectations, and medical safety.",
+      "Evidence-informed aesthetic and hair & scalp protocols delivered with transparency, realistic expectations, and medical safety.",
   },
   {
     icon: HeartHandshake,
@@ -94,7 +94,7 @@ export default function AboutPage() {
                 <div className="mb-8 space-y-4 text-[17px] leading-relaxed text-[var(--color-muted)]">
                   <p>
                     At {CLINIC_CONFIG.brand.name}, we believe skin, hair, and
-                    systemic vitality are never isolated concerns — they are the
+                    systemic vitality are never isolated concerns â€” they are the
                     outward expression of internal balance.
                   </p>
                   <p>
@@ -135,7 +135,7 @@ export default function AboutPage() {
             <div className="relative lg:col-span-5">
               <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2} yOffset={22}>
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-container)]">
-                  {/* Placeholder — replace with authentic clinic interior photo */}
+                  {/* Placeholder â€” replace with authentic clinic interior photo */}
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--color-clinical-blue)]/30 to-[var(--color-warm-beige)]">
                     <p className="p-8 text-center font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-widest text-[var(--color-outline)]">
                       Clinic Interior Photo Placeholder

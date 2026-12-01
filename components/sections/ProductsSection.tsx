@@ -33,7 +33,7 @@ export function ProductsSection() {
 
         {/* Product Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
-          {PRODUCTS_DATA.map((product, index) => (
+          {PRODUCTS_DATA.filter((p) => p.featuredOnHome).map((product, index) => (
             <AnimatedReveal key={product.slug} delay={index * THEME_CONFIG.motion.staggerDelay}>
               <article className="group flex h-full flex-col rounded-2xl border border-[var(--color-border-hairline)] bg-white p-3.5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-teal)]/30 hover:shadow-[0_12px_32px_rgba(8,38,66,0.08)] md:p-4">
                 {/* Product Image */}

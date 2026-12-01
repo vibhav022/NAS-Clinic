@@ -204,7 +204,10 @@ export function WellnessSection() {
               transition={{ duration: 0.6, delay: 0.48, ease: revealEase }}
               className="flex flex-wrap items-center gap-4"
             >
-              <PrimaryButton href="/book-appointment" size="lg">
+              <PrimaryButton
+                href="/book-appointment?service=wellness&mode=online"
+                size="lg"
+              >
                 Join Wellness Program
               </PrimaryButton>
               <SecondaryButton href="/wellness" size="lg">

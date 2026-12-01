@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
@@ -31,8 +31,8 @@ export default function TermsPage() {
                 1. Medical Information Disclaimer
               </h2>
               <p className="text-[var(--color-muted)]">
-                Content published on this website — including treatment
-                descriptions, wellness overviews, and journal articles — is for
+                Content published on this website â€” including treatment
+                descriptions, wellness overviews, and journal articles â€” is for
                 general informational purposes only and does not constitute a
                 medical diagnosis or substitute for an in-person or video
                 consultation with a qualified practitioner.
@@ -55,7 +55,7 @@ export default function TermsPage() {
                 3. Individual Results
               </h2>
               <p className="text-[var(--color-muted)]">
-                Clinical outcomes in homoeopathy, dermatology, and trichology
+                Clinical outcomes in homoeopathy, skin & aesthetics, and hair & scalp
                 depend on individual constitution, adherence, and clinical
                 history. Specific timelines or outcomes cannot be universally
                 guaranteed.

@@ -1,3 +1,4 @@
+import { AnniversarySection } from "@/components/sections/AnniversarySection";
 import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { DoctorSection } from "@/components/sections/DoctorSection";
@@ -21,6 +22,7 @@ export default function HomePage() {
       <HeroSection />
       <ServicesSection />
       <DoctorSection />
+      <AnniversarySection />
       <WellnessSection />
       <ProductsSection />
       <FAQSection />

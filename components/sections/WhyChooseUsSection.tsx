@@ -1,4 +1,4 @@
-import {
+﻿import {
   Globe,
   HeartPulse,
   Sliders,
@@ -29,7 +29,7 @@ const PILLARS = [
     icon: HeartPulse,
     title: "Holistic Wellness Approach",
     description:
-      "Harmonizing internal hormonal, gut, and immune health with gentle external dermatological refinement.",
+      "Harmonizing internal hormonal, gut, and immune health with gentle external aesthetic refinement.",
     pillar: "Pillar 03",
   },
   {

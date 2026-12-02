@@ -75,6 +75,9 @@ export function DoctorSection() {
                 {CLINIC_CONFIG.doctor.name}
               </span>{" "}
               — {CLINIC_CONFIG.doctor.credentials}
+              <span className="mt-1 block text-[14.5px] font-medium text-[var(--color-teal-dark)] md:text-[15.5px]">
+                {CLINIC_CONFIG.doctor.role}
+              </span>
             </motion.p>
 
             <motion.div

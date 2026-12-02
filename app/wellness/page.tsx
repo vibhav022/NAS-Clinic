@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Calendar,
-  CheckCircle2,
   ClipboardList,
   Clock,
   HeartHandshake,
@@ -15,8 +14,8 @@ import {
   Video,
 } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
-import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { ExpandablePoster } from "@/components/sections/ExpandablePoster";
+import { WellnessPlanComparison } from "@/components/sections/WellnessPlanComparison";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
@@ -25,13 +24,7 @@ import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
-import {
-  GROUP_YOGA_PLANS,
-  PRIVATE_YOGA_PLANS,
-  SHOW_LAUNCH_OFFER_PRICES,
-  WELLNESS_INSTAGRAM,
-  type WellnessPlan,
-} from "@/data/wellnessPlans";
+import { WELLNESS_INSTAGRAM } from "@/data/wellnessPlans";
 
 export const metadata: Metadata = {
   title: "Thyroid Wellness Programme | NAS Women's Wellness",
@@ -121,95 +114,6 @@ const WELLNESS_FAQS = [
       "All consultations, diet check-ins, and yoga sessions are conducted online. Where homeopathic medicines are prescribed by the clinic, they are packed and couriered directly to your address with courier charges included.",
   },
 ];
-
-function PlanCard({ plan }: { plan: WellnessPlan }) {
-  const planEnquiryUrl = CLINIC_CONFIG.getWhatsAppUrl(
-    `Hello NAS Women's Wellness, I would like to enquire about the ${plan.name} (${plan.duration}, ${plan.sessions}) under the Thyroid Wellness Programme.`
-  );
-
-  return (
-    <article className="flex h-full flex-col justify-between rounded-2xl border border-[#6B182E]/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#6B182E]/35 hover:shadow-[0_14px_32px_rgba(107,24,46,0.08)] sm:p-7">
-      <div>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-[#F8ECEF] px-3 py-1 font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B182E]">
-            {plan.duration}
-          </span>
-          <span className="font-[family-name:var(--font-manrope)] text-[12px] font-semibold text-[var(--color-teal-dark)]">
-            {plan.sessions}
-          </span>
-        </div>
-
-        <h3 className="font-[family-name:var(--font-playfair)] text-[22px] font-medium leading-snug text-[var(--color-navy-deep)]">
-          {plan.name}
-        </h3>
-
-        <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]">
-          {plan.summary}
-        </p>
-
-        {/* Pricing */}
-        <div className="mt-5 rounded-xl border border-[#6B182E]/10 bg-[var(--color-surface-ivory)] p-4">
-          {SHOW_LAUNCH_OFFER_PRICES ? (
-            <div className="flex items-baseline justify-between gap-3">
-              <div>
-                <span className="block font-[family-name:var(--font-manrope)] text-[10px] font-bold uppercase tracking-wider text-[#6B182E]">
-                  Launch Offer
-                </span>
-                <span className="font-[family-name:var(--font-playfair)] text-[28px] font-semibold text-[var(--color-navy-deep)]">
-                  {plan.launchPrice}
-                </span>
-              </div>
-              <div className="text-right">
-                <span className="block font-[family-name:var(--font-manrope)] text-[10px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
-                  Regular Price
-                </span>
-                <span className="text-[15px] text-[var(--color-muted)] line-through">
-                  {plan.regularPrice}
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-wider text-[var(--color-muted)]">
-                Programme Fee
-              </span>
-              <span className="font-[family-name:var(--font-playfair)] text-[28px] font-semibold text-[var(--color-navy-deep)]">
-                {plan.regularPrice}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <ul className="mt-5 space-y-2.5">
-          {plan.highlights.map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-2.5 text-[13.5px] leading-snug text-[var(--color-charcoal)]"
-            >
-              <CheckCircle2
-                aria-hidden="true"
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#6B182E]"
-              />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-6 border-t border-[var(--color-border-hairline)] pt-5">
-        <a
-          href={planEnquiryUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#6B182E]/25 bg-[#F8ECEF]/60 px-4 py-2.5 font-[family-name:var(--font-manrope)] text-[13.5px] font-semibold text-[#6B182E] transition-colors hover:bg-[#6B182E] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6B182E]"
-        >
-          <WhatsAppIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
-          <span>Enquire about this plan</span>
-        </a>
-      </div>
-    </article>
-  );
-}
 
 export default function WellnessPage() {
   const generalWhatsappUrl = CLINIC_CONFIG.getWhatsAppUrl(
@@ -343,7 +247,7 @@ export default function WellnessPage() {
                 women&apos;s health naturally.
               </p>
 
-              <div className="mb-5 space-y-2.5">
+              <div className="space-y-2.5">
                 {[
                   {
                     title: "Thyroid",
@@ -371,15 +275,6 @@ export default function WellnessPage() {
                   </div>
                 ))}
               </div>
-
-              <PrimaryButton
-                href={BOOKING_WELLNESS_HREF}
-                size="md"
-                leftIcon={<Calendar aria-hidden="true" className="h-4 w-4" />}
-                className="w-full justify-between sm:w-auto"
-              >
-                Book a Wellness Consultation
-              </PrimaryButton>
             </div>
 
             <div className="mx-auto w-full max-w-[300px] lg:col-span-5 lg:max-w-[320px]">
@@ -400,7 +295,7 @@ export default function WellnessPage() {
         className="w-full scroll-mt-24 bg-[var(--color-surface-ivory)] py-14 sm:py-20"
       >
         <Container>
-          <div className="mb-12 max-w-2xl">
+          <div className="mb-8 max-w-2xl sm:mb-10">
             <SectionLabel className="mb-2.5 text-[#6B182E]">
               Compare Plans
             </SectionLabel>
@@ -414,41 +309,7 @@ export default function WellnessPage() {
             </p>
           </div>
 
-          <div className="space-y-12">
-            {/* Group 1: Live Group Yoga */}
-            <div>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#6B182E]/15 pb-3">
-                <h3 className="font-[family-name:var(--font-playfair)] text-[22px] font-medium text-[var(--color-navy-deep)]">
-                  Live Group Yoga Plans
-                </h3>
-                <span className="font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-wider text-[#6B182E]">
-                  3 Sessions / Week &middot; 12 / Month
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {GROUP_YOGA_PLANS.map((plan) => (
-                  <PlanCard key={plan.id} plan={plan} />
-                ))}
-              </div>
-            </div>
-
-            {/* Group 2: Private One-to-One Yoga */}
-            <div>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#6B182E]/15 pb-3">
-                <h3 className="font-[family-name:var(--font-playfair)] text-[22px] font-medium text-[var(--color-navy-deep)]">
-                  Private One-to-One Yoga Plans
-                </h3>
-                <span className="font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-wider text-[#6B182E]">
-                  Individualised 1-to-1 Guidance
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {PRIVATE_YOGA_PLANS.map((plan) => (
-                  <PlanCard key={plan.id} plan={plan} />
-                ))}
-              </div>
-            </div>
-          </div>
+          <WellnessPlanComparison />
         </Container>
       </section>
 
@@ -497,31 +358,6 @@ export default function WellnessPage() {
                     requested.
                   </p>
                 </div>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <PrimaryButton
-                  href={BOOKING_WELLNESS_HREF}
-                  size="lg"
-                  className="w-full justify-between sm:w-auto"
-                >
-                  Book a Wellness Consultation
-                </PrimaryButton>
-                <SecondaryButton
-                  href={generalWhatsappUrl}
-                  external
-                  size="md"
-                  leftIcon={
-                    <WhatsAppIcon
-                      aria-hidden="true"
-                      gradient
-                      className="h-4 w-4"
-                    />
-                  }
-                  className="w-full justify-center sm:w-auto"
-                >
-                  Ask About Yoga Timings
-                </SecondaryButton>
               </div>
             </div>
 

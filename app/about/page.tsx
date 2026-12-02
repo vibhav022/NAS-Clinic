@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { HeartHandshake, Microscope, ShieldCheck } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -129,12 +130,13 @@ export default function AboutPage() {
             <div className="relative lg:col-span-5">
               <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2} yOffset={22}>
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-container)]">
-                  {/* Placeholder â€” replace with authentic clinic interior photo */}
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--color-clinical-blue)]/30 to-[var(--color-warm-beige)]">
-                    <p className="p-8 text-center font-[family-name:var(--font-manrope)] text-[12px] font-semibold uppercase tracking-widest text-[var(--color-outline)]">
-                      Clinic Interior Photo Placeholder
-                    </p>
-                  </div>
+                  <Image
+                    src="/images/clinic-building.jpg"
+                    alt="NAS Homoeopathy & Aesthetic Clinic exterior in R.S. Puram, Coimbatore"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover object-center"
+                  />
                 </div>
               </AnimatedReveal>
             </div>

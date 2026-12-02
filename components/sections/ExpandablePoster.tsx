@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 
@@ -10,6 +10,8 @@ interface ExpandablePosterProps {
   width: number;
   height: number;
   caption?: string;
+  trigger?: ReactNode;
+  triggerClassName?: string;
 }
 
 export function ExpandablePoster({
@@ -18,6 +20,8 @@ export function ExpandablePoster({
   width,
   height,
   caption = "Tap to view full size",
+  trigger,
+  triggerClassName,
 }: ExpandablePosterProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -32,20 +36,30 @@ export function ExpandablePoster({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-label={`${alt} — ${caption}`}
-        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl text-left shadow-[0_12px_36px_rgba(15,143,141,0.18),0_4px_16px_rgba(8,38,66,0.08)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_16px_44px_rgba(15,143,141,0.28),0_6px_20px_rgba(8,38,66,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-teal)]"
-      >
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          className="h-auto w-full rounded-2xl object-contain"
-        />
-      </button>
+      {trigger ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className={triggerClassName}
+        >
+          {trigger}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label={`${alt} — ${caption}`}
+          className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl text-left shadow-[0_12px_36px_rgba(15,143,141,0.18),0_4px_16px_rgba(8,38,66,0.08)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_16px_44px_rgba(15,143,141,0.28),0_6px_20px_rgba(8,38,66,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-teal)]"
+        >
+          <Image
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            className="h-auto w-full rounded-2xl object-contain"
+          />
+        </button>
+      )}
 
       {isOpen && (
         <div

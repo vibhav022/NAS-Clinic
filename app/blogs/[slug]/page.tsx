@@ -51,7 +51,7 @@ export default async function BlogDetailPage({
         <Container>
           <div className="mx-auto max-w-3xl">
             <SectionLabel className="mb-3">
-              {post.category} · {post.readTime}
+              {post.category}
             </SectionLabel>
             <EditorialHeading as="h1" className="mb-4">
               {post.title}

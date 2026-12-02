@@ -1,9 +1,8 @@
-﻿export interface BlogPost {
+export interface BlogPost {
   slug: string;
   category: string;
   title: string;
   excerpt: string;
-  readTime: string;
   author: string;
   sections: { heading: string; body: string }[];
 }
@@ -15,7 +14,6 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "What Constitutional Case-Taking Means in Classical Homoeopathy",
     excerpt:
       "Why an unhurried evaluation of your medical history, stress patterns, and sleep matters when addressing chronic skin and systemic concerns.",
-    readTime: "4 min read",
     author: "Dr. Alfia, BHMS, PGDCC, C.Derm.",
     sections: [
       {
@@ -38,7 +36,6 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Why Barrier Health Comes First in Clinical Aesthetics",
     excerpt:
       "How dermoscopic assessment and gentle, staged protocols help address pigmentation and acne without compromising your skin barrier.",
-    readTime: "4 min read",
     author: "Dr. Alfia, BHMS, PGDCC, C.Derm.",
     sections: [
       {
@@ -57,7 +54,6 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Connecting Internal Balance and Scalp Health in Hair Fall",
     excerpt:
       "Why evaluating thyroid, nutritional, and stress triggers alongside trichoscopy creates a more complete hair restoration plan.",
-    readTime: "3 min read",
     author: "Dr. Alfia, BHMS, PGDCC, C.Derm.",
     sections: [
       {

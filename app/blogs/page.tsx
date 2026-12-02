@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
@@ -44,9 +44,6 @@ export default function BlogsPage() {
                     <div className="mb-4 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.1em]">
                       <span className="font-[family-name:var(--font-manrope)] text-[var(--color-teal-dark)]">
                         {post.category}
-                      </span>
-                      <span className="text-[var(--color-outline)]">
-                        {post.readTime}
                       </span>
                     </div>
                     <h2 className="mb-3 font-[family-name:var(--font-playfair)] text-[22px] font-normal leading-snug text-[var(--color-navy)]">

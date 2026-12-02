@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -156,8 +155,6 @@ export default async function ProductDetailPage({
           </div>
         </Container>
       </section>
-
-      <AppointmentCTA />
     </>
   );
 }

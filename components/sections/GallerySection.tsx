@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
@@ -49,8 +49,10 @@ function getBentoSpan(index: number): string {
 
 export function GallerySection({
   showExploreLink = true,
+  showHeader = true,
 }: {
   showExploreLink?: boolean;
+  showHeader?: boolean;
 }) {
   const [liveItems, setLiveItems] = useState<GalleryItemRecord[] | null>(null);
 
@@ -72,22 +74,25 @@ export function GallerySection({
 
   return (
     <section
-      aria-labelledby="gallery-heading"
+      aria-labelledby={showHeader ? "gallery-heading" : undefined}
+      aria-label={showHeader ? undefined : "Clinic gallery"}
       className="w-full bg-[var(--color-surface-ivory)] py-20"
     >
       <Container>
-        <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <SectionLabel className="mb-3">Sanctuary</SectionLabel>
-            <EditorialHeading as="h2" id="gallery-heading">
-              The Clinic{" "}
-              <span className="italic font-normal">Environment.</span>
-            </EditorialHeading>
+        {showHeader ? (
+          <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <SectionLabel className="mb-3">Sanctuary</SectionLabel>
+              <EditorialHeading as="h2" id="gallery-heading">
+                The Clinic{" "}
+                <span className="italic font-normal">Environment.</span>
+              </EditorialHeading>
+            </div>
+            {showExploreLink ? (
+              <TextLink href="/gallery">Explore Our Clinic</TextLink>
+            ) : null}
           </div>
-          {showExploreLink ? (
-            <TextLink href="/gallery">Explore Our Clinic</TextLink>
-          ) : null}
-        </div>
+        ) : null}
 
         {hasLivePhotos ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">

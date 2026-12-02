@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PageHero } from "@/components/ui/PageHero";
@@ -28,9 +27,7 @@ export default function GalleryPage() {
         />
       </div>
 
-      <GallerySection showExploreLink={false} />
-
-      <AppointmentCTA />
+      <GallerySection showExploreLink={false} showHeader={false} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -16,10 +17,12 @@ type TreatmentEntry = (typeof TREATMENTS_DATA)[string];
 
 interface TreatmentPageTemplateProps {
   treatment: TreatmentEntry;
+  showAppointmentCTA?: boolean;
 }
 
 export function TreatmentPageTemplate({
   treatment,
+  showAppointmentCTA = true,
 }: TreatmentPageTemplateProps) {
   const accordionItems = treatment.faqs.map((faq, index) => ({
     id: `${treatment.slug}-faq-${index}`,
@@ -52,6 +55,13 @@ export function TreatmentPageTemplate({
                 )}
                 external
                 size="md"
+                leftIcon={
+                  <WhatsAppIcon
+                    aria-hidden="true"
+                    gradient
+                    className="h-5 w-5 shrink-0"
+                  />
+                }
               >
                 Ask on WhatsApp
               </SecondaryButton>
@@ -192,7 +202,7 @@ export function TreatmentPageTemplate({
         </Container>
       </section>
 
-      <AppointmentCTA />
+      {showAppointmentCTA ? <AppointmentCTA /> : null}
     </>
   );
 }

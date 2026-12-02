@@ -9,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function HomoeopathyPage() {
-  return <TreatmentPageTemplate treatment={TREATMENTS_DATA.homoeopathy} />;
+  return (
+    <TreatmentPageTemplate
+      treatment={TREATMENTS_DATA.homoeopathy}
+      showAppointmentCTA={false}
+    />
+  );
 }

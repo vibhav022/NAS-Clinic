@@ -3,7 +3,6 @@ import Image from "next/image";
 import { Calendar, CheckCircle2, Droplets, Sparkles } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
-import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
 import { ExpandablePoster } from "@/components/sections/ExpandablePoster";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -130,6 +129,13 @@ export default function SkinAestheticsPage() {
                 )}
                 external
                 size="md"
+                leftIcon={
+                  <WhatsAppIcon
+                    aria-hidden="true"
+                    gradient
+                    className="h-5 w-5 shrink-0"
+                  />
+                }
                 className="w-full justify-center sm:w-auto"
               >
                 Ask on WhatsApp
@@ -497,8 +503,6 @@ export default function SkinAestheticsPage() {
           </div>
         </Container>
       </section>
-
-      <AppointmentCTA />
     </>
   );
 }

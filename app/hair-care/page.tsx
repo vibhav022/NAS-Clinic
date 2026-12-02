@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Calendar, CheckCircle2, Sparkles } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
-import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
@@ -95,6 +95,13 @@ export default function HairCarePage() {
                 )}
                 external
                 size="md"
+                leftIcon={
+                  <WhatsAppIcon
+                    aria-hidden="true"
+                    gradient
+                    className="h-5 w-5 shrink-0"
+                  />
+                }
                 className="w-full justify-center sm:w-auto"
               >
                 Ask on WhatsApp
@@ -254,8 +261,6 @@ export default function HairCarePage() {
           </div>
         </Container>
       </section>
-
-      <AppointmentCTA />
     </>
   );
 }

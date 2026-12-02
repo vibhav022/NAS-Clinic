@@ -1,7 +1,6 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { HeartHandshake, Microscope, ShieldCheck } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
-import { AppointmentCTA } from "@/components/sections/AppointmentCTA";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -93,22 +92,17 @@ export default function AboutPage() {
               <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2}>
                 <div className="mb-8 space-y-4 text-[17px] leading-relaxed text-[var(--color-muted)]">
                   <p>
-                    At {CLINIC_CONFIG.brand.name}, we believe skin, hair, and
-                    systemic vitality are never isolated concerns â€” they are the
-                    outward expression of internal balance.
+                    At {CLINIC_CONFIG.brand.name}, we look at skin, hair, and
+                    overall health together. Rather than masking symptoms with
+                    quick fixes, we take time to understand what is causing them
+                    from within.
                   </p>
                   <p>
-                    True restoration begins by examining the constitutional root
-                    cause through time-honoured classical homoeopathy, while
-                    delivering contemporary clinical aesthetic therapies that
-                    preserve and elevate the skin&apos;s innate cellular
-                    vitality.
-                  </p>
-                  <p>
-                    Whether you visit our sanctuary in{" "}
-                    {CLINIC_CONFIG.location.shortAddress} or connect via online
-                    video consultation, every care plan is authored directly by{" "}
-                    {CLINIC_CONFIG.doctor.name}.
+                    Combining classical homoeopathy with gentle, evidence-based
+                    aesthetic care, {CLINIC_CONFIG.doctor.name} builds a
+                    personal treatment plan for every patient—whether you visit
+                    us in {CLINIC_CONFIG.location.shortAddress} or consult
+                    online.
                   </p>
                 </div>
               </AnimatedReveal>
@@ -187,8 +181,6 @@ export default function AboutPage() {
           </div>
         </Container>
       </section>
-
-      <AppointmentCTA />
     </>
   );
 }

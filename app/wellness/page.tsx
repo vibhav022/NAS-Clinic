@@ -327,46 +327,45 @@ export default function WellnessPage() {
               </AnimatedReveal>
             ))}
           </div>
-          <div className="mt-12 grid grid-cols-1 items-center gap-10 rounded-3xl border border-[#6B182E]/15 bg-[var(--color-surface-ivory)] p-6 shadow-sm sm:p-10 lg:grid-cols-12">
+          <div className="mt-10 grid grid-cols-1 items-center gap-6 rounded-3xl border border-[#6B182E]/15 bg-[var(--color-surface-ivory)] p-5 shadow-sm sm:p-7 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-7">
-              <SectionLabel className="mb-2.5 text-[#6B182E]">
+              <SectionLabel className="mb-2 text-[#6B182E]">
                 Who We Help
               </SectionLabel>
-              <EditorialHeading as="h3" className="mb-4">
+              <EditorialHeading as="h3" className="mb-3">
                 Support Across{" "}
                 <span className="italic font-normal text-[#6B182E]">
                   Thyroid, PCOS &amp; Weight Management.
                 </span>
               </EditorialHeading>
-              <p className="mb-6 text-[15px] leading-relaxed text-[var(--color-muted)]">
-                At NAS Women&apos;s Wellness, we support women through a
-                holistic approach combining homeopathy, nutrition, exercise, and
-                yoga.
+              <p className="mb-4 text-[14.5px] leading-relaxed text-[var(--color-muted)]">
+                Combining homoeopathy, nutrition, exercise, and yoga to support
+                women&apos;s health naturally.
               </p>
 
-              <div className="mb-7 space-y-3">
+              <div className="mb-5 space-y-2.5">
                 {[
                   {
                     title: "Thyroid",
-                    desc: "Support for fatigue, weight changes, low energy, and hormonal balance.",
+                    desc: "Support for fatigue, weight shifts, and hormonal balance.",
                   },
                   {
                     title: "PCOS",
-                    desc: "Structured care for irregular cycles, acne, and hormonal wellness.",
+                    desc: "Care for irregular cycles, acne, and hormonal wellness.",
                   },
                   {
                     title: "Weight Management",
-                    desc: "Sustainable, dietitian-guided approach to healthy weight and vitality.",
+                    desc: "Sustainable, dietitian-guided weight and energy support.",
                   },
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-xl border border-[#6B182E]/12 bg-white p-4"
+                    className="rounded-xl border border-[#6B182E]/12 bg-white px-4 py-3"
                   >
-                    <h4 className="font-[family-name:var(--font-manrope)] text-[14.5px] font-bold text-[var(--color-navy-deep)]">
+                    <h4 className="font-[family-name:var(--font-manrope)] text-[14px] font-bold text-[var(--color-navy-deep)]">
                       {item.title}
                     </h4>
-                    <p className="mt-0.5 text-[13.5px] text-[var(--color-muted)]">
+                    <p className="mt-0.5 text-[13px] text-[var(--color-muted)]">
                       {item.desc}
                     </p>
                   </div>
@@ -383,7 +382,7 @@ export default function WellnessPage() {
               </PrimaryButton>
             </div>
 
-            <div className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:max-w-none">
+            <div className="mx-auto w-full max-w-[300px] lg:col-span-5 lg:max-w-[320px]">
               <ExpandablePoster
                 src="/images/wellness/who-we-help-poster.jpg"
                 alt="NAS Women's Wellness — Who We Help: Thyroid, PCOS, and Weight Management"
@@ -585,11 +584,9 @@ export default function WellnessPage() {
                   A Note from Dr. Alfia
                 </p>
                 <p className="font-[family-name:var(--font-playfair)] text-[19px] leading-relaxed text-[var(--color-navy-deep)] sm:text-[21px]">
-                  &ldquo;Living with thyroid concerns can affect your energy,
-                  mood, skin, hair, and daily rhythm. This programme brings
-                  together personalised homeopathic care, nutrition guidance,
-                  guided yoga, and steady weekly check-ins so you feel supported
-                  throughout your routine.&rdquo;
+                  &ldquo;Managing thyroid health takes steady, personalised
+                  care. This programme combines homoeopathy, nutrition, yoga,
+                  and weekly check-ins to support your daily routine.&rdquo;
                 </p>
                 <p className="mt-4 font-[family-name:var(--font-manrope)] text-[13.5px] font-semibold text-[var(--color-navy)]">
                   {CLINIC_CONFIG.doctor.name}, {CLINIC_CONFIG.doctor.credentials}

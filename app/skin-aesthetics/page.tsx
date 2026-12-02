@@ -4,6 +4,7 @@ import { Calendar, CheckCircle2, Droplets, Sparkles } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { ExpandablePoster } from "@/components/sections/ExpandablePoster";
+import { PmuSection } from "@/components/sections/PmuSection";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
@@ -22,10 +23,6 @@ export const metadata: Metadata = {
 };
 
 const BOOK_SKIN_HREF = "/book-appointment?service=skin-aesthetics";
-
-const PMU_WHATSAPP_URL = CLINIC_CONFIG.getWhatsAppUrl(
-  "Hi NAS Clinic, I’d like to enquire about your PMU services and consultation availability."
-);
 
 const HYDRAFACIAL_PACKAGES = [
   { name: "Essential package", price: "₹1,500" },
@@ -64,25 +61,6 @@ const SKIN_SERVICES = [
     priceLabel: "₹2,500",
     description:
       "Illuminating pre-event facial designed for smooth, radiant-looking skin ahead of special occasions.",
-  },
-];
-
-const PMU_SERVICES = [
-  {
-    name: "Microblading",
-    description: "Hair-like strokes that define the brows.",
-  },
-  {
-    name: "Lip Blush",
-    description: "A soft tint that adds colour and definition to the lips.",
-  },
-  {
-    name: "Natural Brow Correction",
-    description: "Refinement of the brow shape and balance.",
-  },
-  {
-    name: "Lip Tone Enhancement",
-    description: "Subtle colour enhancement for a more even-looking lip tone.",
   },
 ];
 
@@ -243,6 +221,13 @@ export default function SkinAestheticsPage() {
                   )}
                   external
                   size="md"
+                  leftIcon={
+                    <WhatsAppIcon
+                      aria-hidden="true"
+                      gradient
+                      className="h-5 w-5 shrink-0"
+                    />
+                  }
                   className="w-full justify-center sm:w-auto"
                 >
                   Enquire on WhatsApp
@@ -388,88 +373,7 @@ export default function SkinAestheticsPage() {
       </section>
 
       {/* 2. PMU SERVICES AVAILABLE (immediately below Chemical Peels) */}
-      <section className="w-full bg-[var(--color-surface-ivory)] py-14 sm:py-20">
-        <Container>
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Heading, list & enquiry button (shown first on mobile) */}
-            <div className="lg:col-span-7">
-              <SectionLabel className="mb-2.5">
-                Advanced Aesthetic Enhancements
-              </SectionLabel>
-              <EditorialHeading as="h2" className="mb-3">
-                PMU Services{" "}
-                <span className="italic font-normal text-[var(--color-teal-dark)]">
-                  Available
-                </span>
-              </EditorialHeading>
-              <p className="mb-7 max-w-xl text-[16px] leading-relaxed text-[var(--color-muted)]">
-                Explore permanent makeup (PMU) options for brows and lips at NAS
-                Clinic.
-              </p>
-
-              <ul className="mb-8 space-y-4">
-                {PMU_SERVICES.map((item) => (
-                  <li
-                    key={item.name}
-                    className="flex items-start gap-3 rounded-2xl border border-[var(--color-border-hairline)] bg-white p-4 shadow-sm"
-                  >
-                    <CheckCircle2
-                      aria-hidden="true"
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-teal)]"
-                    />
-                    <div>
-                      <h3 className="font-[family-name:var(--font-playfair)] text-[18px] font-medium text-[var(--color-navy-deep)]">
-                        {item.name}
-                      </h3>
-                      <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--color-muted)]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <PrimaryButton
-                href={PMU_WHATSAPP_URL}
-                external
-                size="lg"
-                leftIcon={
-                  <WhatsAppIcon
-                    aria-hidden="true"
-                    gradient
-                    className="h-5 w-5"
-                  />
-                }
-                className="w-full justify-between sm:w-auto"
-              >
-                Enquire About PMU
-              </PrimaryButton>
-            </div>
-
-            {/* Cropped Brow & Lip Close-Ups + PMU Enhancements Poster (below on mobile, beside on desktop) */}
-            <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:col-span-5">
-              <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-3xl border border-[var(--color-border-hairline)] bg-white p-2.5 shadow-sm">
-                <Image
-                  src="/images/skin/pmu-brow-lip-closeup.jpg"
-                  alt="Close-up brow and lip PMU aesthetic enhancements at NAS Clinic"
-                  width={286}
-                  height={727}
-                  className="h-auto w-full rounded-2xl object-contain"
-                />
-              </div>
-              <div className="mx-auto w-full max-w-[300px] sm:max-w-none">
-                <ExpandablePoster
-                  src="/images/skin/pmu-enhancements-poster.jpg"
-                  alt="NAS Clinic Permanent Makeup (PMU) Services — Brows and Lips"
-                  width={724}
-                  height={1024}
-                  caption="PMU Guide"
-                />
-              </div>
-            </div>
-          </div>
-        </Container>
-      </section>
+      <PmuSection />
 
       {/* Conditions & FAQs */}
       <section className="w-full bg-white py-14 sm:py-20">

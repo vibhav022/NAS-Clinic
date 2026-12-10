@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { PRODUCTS_DATA } from "@/data/products";
+import { getD1Database } from "./d1";
 import {
   mutateDatabase,
   readDatabase,
@@ -300,6 +301,65 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
   const db = await readDatabase();
   if (db.catalogSeeded.servicesV1 && db.catalogSeeded.productsV1) {
     return db;
+  }
+
+  const d1 = await getD1Database();
+  if (d1) {
+    const now = new Date().toISOString();
+
+    const serviceInserts = buildInitialServiceSeedItems(now).map((item) =>
+      d1.prepare(`
+        INSERT INTO services_and_info (
+          id, slug, entry_type, title, short_description, full_details,
+          destination, image_url, image_filename, imagekit_file_id,
+          image_alt, price_type, price_amount, sort_order, status,
+          created_at, updated_at
+        )
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT services_v1 FROM catalog_seed_state WHERE id = 1) = 0
+        ON CONFLICT DO NOTHING
+      `).bind(
+        item._id, item.slug ?? "", item.entryType, item.title,
+        item.shortDescription, item.fullDetails, item.destination,
+        item.imageUrl, item.imageFilename, item.imagekitFileId ?? "",
+        item.imageAlt, item.priceType, item.priceAmount, item.order,
+        item.status, item.createdAt, item.updatedAt
+      )
+    );
+
+    const productInserts = buildInitialProductSeedItems(now).map((item) =>
+      d1.prepare(`
+        INSERT INTO products (
+          id, slug, name, category, collection, badge, size_label,
+          description, full_description, usage_text, key_focus_json,
+          price_amount, image_url, image_filename, imagekit_file_id,
+          image_alt, secondary_image_url, secondary_image_alt,
+          featured_on_home, sort_order, status, created_at, updated_at
+        )
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT products_v1 FROM catalog_seed_state WHERE id = 1) = 0
+        ON CONFLICT DO NOTHING
+      `).bind(
+        item._id, item.slug, item.name, item.category, item.collection,
+        item.badge, item.sizeLabel, item.description, item.fullDescription,
+        item.usage, JSON.stringify(item.keyFocus), item.priceAmount,
+        item.imageUrl, item.imageFilename, item.imagekitFileId ?? "",
+        item.imageAlt, item.secondaryImageUrl ?? "", item.secondaryImageAlt ?? "",
+        item.featuredOnHome ? 1 : 0, item.order, item.status,
+        item.createdAt, item.updatedAt
+      )
+    );
+
+    await d1.batch([
+      d1.prepare("INSERT OR IGNORE INTO catalog_seed_state (id) VALUES (1)"),
+      ...serviceInserts,
+      ...productInserts,
+      d1.prepare(
+        "UPDATE catalog_seed_state SET services_v1 = 1, products_v1 = 1 WHERE id = 1"
+      ),
+    ]);
+
+    return readDatabase();
   }
 
   return mutateDatabase((draft) => {

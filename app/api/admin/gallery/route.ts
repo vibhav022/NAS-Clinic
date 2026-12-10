@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { privateJson, requireAdmin } from "@/lib/server/auth";
-import { insertGalleryItem } from "@/lib/server/store";
+import { insertGalleryItem, readDatabase } from "@/lib/server/store";
 import { saveValidatedGalleryImage } from "@/lib/server/upload";
 
 export async function GET() {

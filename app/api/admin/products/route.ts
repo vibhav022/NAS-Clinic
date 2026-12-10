@@ -101,10 +101,15 @@ export async function POST(request: Request) {
 
     let imageUrl = existingImageUrl;
     let imageFilename = "";
+    let imagekitFileId = "";
     if (file instanceof File && file.size > 0) {
-      const saved = await saveValidatedGalleryImage(file);
+      const saved = await saveValidatedGalleryImage(file, {
+        folder: "/nas-clinic/products",
+        isPrivate: status === "draft",
+      });
       imageUrl = saved.imageUrl;
       imageFilename = saved.filename;
+      imagekitFileId = saved.imagekitFileId;
     }
 
     const keyFocus = rawKeyFocus
@@ -147,6 +152,7 @@ export async function POST(request: Request) {
           priceAmount,
           imageUrl,
           imageFilename,
+          imagekitFileId,
           imageAlt: imageAlt.slice(0, 200) || (imageUrl ? name : ""),
           featuredOnHome,
           order: maxOrder + 1,

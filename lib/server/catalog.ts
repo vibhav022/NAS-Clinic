@@ -353,19 +353,28 @@ export async function getPublishedProductBySlug(
 }
 
 export async function deleteUploadedImageIfUnused(
-  filename: string | undefined
+  filename: string | undefined,
+  imagekitFileId?: string
 ): Promise<void> {
-  if (!filename) return;
+  if (!filename && !imagekitFileId) return;
   const db = await readDatabase();
-  const usedInGallery = db.gallery.some((g) => g.filename === filename);
+  const usedInGallery = db.gallery.some(
+    (g) =>
+      (filename && g.filename === filename) ||
+      (imagekitFileId && g.imagekitFileId === imagekitFileId)
+  );
   const usedInServices = db.servicesAndInfo.some(
-    (s) => s.imageFilename === filename
+    (s) =>
+      (filename && s.imageFilename === filename) ||
+      (imagekitFileId && s.imagekitFileId === imagekitFileId)
   );
   const usedInProducts = db.products.some(
-    (p) => p.imageFilename === filename
+    (p) =>
+      (filename && p.imageFilename === filename) ||
+      (imagekitFileId && p.imagekitFileId === imagekitFileId)
   );
   if (!usedInGallery && !usedInServices && !usedInProducts) {
-    await deleteStoredGalleryImage(filename);
+    await deleteStoredGalleryImage(filename ?? "", imagekitFileId);
   }
 }
 

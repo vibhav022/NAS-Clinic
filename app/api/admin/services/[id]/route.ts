@@ -170,12 +170,20 @@ export async function PATCH(
       );
     }
 
-    let savedReplacement: { filename: string; imageUrl: string } | null = null;
+    let savedReplacement: {
+      filename: string;
+      imageUrl: string;
+      imagekitFileId: string;
+    } | null = null;
     if (replacementFile) {
-      savedReplacement = await saveValidatedGalleryImage(replacementFile);
+      savedReplacement = await saveValidatedGalleryImage(replacementFile, {
+        folder: "/nas-clinic/services",
+        isPrivate: status === "draft",
+      });
     }
 
     let previousFilename = "";
+    let previousFileId = "";
     const updated = await mutateDatabase((db) => {
       const item = db.servicesAndInfo.find((s) => s._id === id);
       if (!item) return null;
@@ -205,11 +213,15 @@ export async function PATCH(
 
       if (savedReplacement) {
         previousFilename = item.imageFilename;
+        previousFileId = item.imagekitFileId ?? "";
         item.imageFilename = savedReplacement.filename;
+        item.imagekitFileId = savedReplacement.imagekitFileId;
         item.imageUrl = savedReplacement.imageUrl;
       } else if (clearImage) {
         previousFilename = item.imageFilename;
+        previousFileId = item.imagekitFileId ?? "";
         item.imageFilename = "";
+        item.imagekitFileId = "";
         item.imageUrl = "";
         item.imageAlt = "";
       }
@@ -220,7 +232,10 @@ export async function PATCH(
 
     if (!updated) {
       if (savedReplacement) {
-        await deleteStoredGalleryImage(savedReplacement.filename);
+        await deleteStoredGalleryImage(
+          savedReplacement.filename,
+          savedReplacement.imagekitFileId
+        );
       }
       return privateJson(
         {
@@ -231,8 +246,11 @@ export async function PATCH(
       );
     }
 
-    if (previousFilename && previousFilename !== updated.imageFilename) {
-      await deleteUploadedImageIfUnused(previousFilename);
+    if (
+      (previousFilename && previousFilename !== updated.imageFilename) ||
+      (previousFileId && previousFileId !== updated.imagekitFileId)
+    ) {
+      await deleteUploadedImageIfUnused(previousFilename, previousFileId);
     }
 
     revalidateCatalogPaths();
@@ -277,7 +295,7 @@ export async function DELETE(
     );
   }
 
-  await deleteUploadedImageIfUnused(removed.imageFilename);
+  await deleteUploadedImageIfUnused(removed.imageFilename, removed.imagekitFileId);
   revalidateCatalogPaths();
 
   return privateJson({ success: true, data: { deleted: true, _id: id } });

@@ -63,7 +63,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const saved = await saveValidatedGalleryImage(file);
+    const saved = await saveValidatedGalleryImage(file, {
+      folder: "/nas-clinic/gallery",
+      isPrivate: !isPublished,
+    });
     const now = new Date().toISOString();
 
     const item = await mutateDatabase((db) => {
@@ -78,6 +81,7 @@ export async function POST(request: Request) {
         label: label.slice(0, 40),
         imageUrl: saved.imageUrl,
         filename: saved.filename,
+        imagekitFileId: saved.imagekitFileId,
         order: maxOrder + 1,
         isPublished,
         createdAt: now,

@@ -157,10 +157,15 @@ export async function POST(request: Request) {
 
     let imageUrl = existingImageUrl;
     let imageFilename = "";
+    let imagekitFileId = "";
     if (file instanceof File && file.size > 0) {
-      const saved = await saveValidatedGalleryImage(file);
+      const saved = await saveValidatedGalleryImage(file, {
+        folder: "/nas-clinic/services",
+        isPrivate: status === "draft",
+      });
       imageUrl = saved.imageUrl;
       imageFilename = saved.filename;
+      imagekitFileId = saved.imagekitFileId;
     }
 
     const parsedOrder = rawOrder ? Number(rawOrder) : NaN;
@@ -186,6 +191,7 @@ export async function POST(request: Request) {
           destination: destination as ServiceDestination,
           imageUrl,
           imageFilename,
+          imagekitFileId,
           imageAlt: imageAlt.slice(0, 200) || (imageUrl ? title : ""),
           priceType: priceResult.priceType,
           priceAmount: priceResult.priceAmount,

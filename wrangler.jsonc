@@ -3,7 +3,9 @@
   "name": "nas-clinic",
   "main": "vinext/server/app-router-entry",
   "compatibility_date": "2026-03-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": "dist/client",
     "binding": "ASSETS"
@@ -12,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "nas-clinic-db",
-      "database_id": "<PASTE DATABASE ID>",
+      "database_id": "e014d3d8-d6a0-427e-bf4b-dea00a002ea6",
       "migrations_dir": "migrations"
     }
   ],
@@ -20,4 +22,3 @@
     "NEXT_PUBLIC_SITE_URL": "https://nasclinic.online"
   }
 }
-

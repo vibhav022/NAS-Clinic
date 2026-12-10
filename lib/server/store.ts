@@ -469,13 +469,6 @@ export async function mutateDatabase<T>(
 ): Promise<T> {
   let result!: T;
   const task = writeQueue.then(async () => {
-    const d1 = await getD1Database();
-    if (d1) {
-      const db = await readFromD1(d1);
-      result = await mutator(db);
-      await writeToD1(d1, db);
-      return;
-    }
     const db = await readDatabase();
     result = await mutator(db);
     await ensureDirs();
@@ -487,6 +480,650 @@ export async function mutateDatabase<T>(
   writeQueue = task.catch(() => undefined);
   await task;
   return result;
+}
+
+export async function insertAppointment(
+  record: StoredAppointment
+): Promise<StoredAppointment> {
+  const d1 = await getD1Database();
+  if (d1) {
+    await d1
+      .prepare(
+        "INSERT INTO appointments (id, booking_reference, service, mode, patient_name, phone, email, preferred_date, preferred_time, reminder_opt_in, notes, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+      .bind(
+        record._id,
+        record.bookingReference,
+        record.service,
+        record.mode,
+        record.patientName,
+        record.phone,
+        record.email,
+        record.preferredDate,
+        record.preferredTime,
+        record.reminderOptIn ? 1 : 0,
+        record.notes,
+        record.status,
+        record.createdAt,
+        record.updatedAt
+      )
+      .run();
+    return record;
+  }
+  return mutateDatabase((db) => {
+    db.appointments.push(record);
+    return record;
+  });
+}
+
+export async function updateAppointmentStatus(
+  id: string,
+  status: AppointmentStatus
+): Promise<StoredAppointment | null> {
+  const updatedAt = new Date().toISOString();
+  const d1 = await getD1Database();
+  if (d1) {
+    const res = await d1
+      .prepare("UPDATE appointments SET status = ?, updated_at = ? WHERE id = ?")
+      .bind(status, updatedAt, id)
+      .run();
+    if (!res.meta?.changes) return null;
+    const row = await d1
+      .prepare("SELECT * FROM appointments WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    return {
+      _id: String(row.id),
+      bookingReference: String(row.booking_reference),
+      service: String(row.service),
+      mode: row.mode === "online" ? "online" : "in-clinic",
+      patientName: String(row.patient_name),
+      phone: String(row.phone),
+      email: String(row.email ?? ""),
+      preferredDate: String(row.preferred_date),
+      preferredTime: String(row.preferred_time),
+      reminderOptIn: Boolean(row.reminder_opt_in),
+      notes: String(row.notes ?? ""),
+      status: String(row.status) as AppointmentStatus,
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+  return mutateDatabase((db) => {
+    const item = db.appointments.find((a) => a._id === id);
+    if (!item) return null;
+    item.status = status;
+    item.updatedAt = updatedAt;
+    return item;
+  });
+}
+
+export async function insertEnquiry(record: StoredEnquiry): Promise<StoredEnquiry> {
+  const d1 = await getD1Database();
+  if (d1) {
+    await d1
+      .prepare(
+        "INSERT INTO enquiries (id, name, phone, email, subject, message, source, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+      .bind(
+        record._id,
+        record.name,
+        record.phone,
+        record.email,
+        record.subject,
+        record.message,
+        record.source,
+        record.status,
+        record.createdAt,
+        record.updatedAt
+      )
+      .run();
+    return record;
+  }
+  return mutateDatabase((db) => {
+    db.enquiries.push(record);
+    return record;
+  });
+}
+
+export async function updateEnquiryStatus(
+  id: string,
+  status: EnquiryStatus
+): Promise<StoredEnquiry | null> {
+  const updatedAt = new Date().toISOString();
+  const d1 = await getD1Database();
+  if (d1) {
+    const res = await d1
+      .prepare("UPDATE enquiries SET status = ?, updated_at = ? WHERE id = ?")
+      .bind(status, updatedAt, id)
+      .run();
+    if (!res.meta?.changes) return null;
+    const row = await d1
+      .prepare("SELECT * FROM enquiries WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    return {
+      _id: String(row.id),
+      name: String(row.name),
+      phone: String(row.phone),
+      email: String(row.email ?? ""),
+      subject: String(row.subject ?? "general"),
+      message: String(row.message),
+      source: String(row.source ?? "website") as EnquirySource,
+      status: String(row.status ?? "new") as EnquiryStatus,
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+  return mutateDatabase((db) => {
+    const item = db.enquiries.find((e) => e._id === id);
+    if (!item) return null;
+    item.status = status;
+    item.updatedAt = updatedAt;
+    return item;
+  });
+}
+
+export async function upsertClinicSettings(
+  settings: StoredClinicSettings
+): Promise<StoredClinicSettings> {
+  const d1 = await getD1Database();
+  if (d1) {
+    await d1
+      .prepare(
+        `INSERT INTO clinic_settings (id, mode, hours_confirmed, closure_message, override_expires_at, updated_at)
+         VALUES (1, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           mode = excluded.mode,
+           hours_confirmed = excluded.hours_confirmed,
+           closure_message = excluded.closure_message,
+           override_expires_at = excluded.override_expires_at,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        settings.mode,
+        settings.hoursConfirmed ? 1 : 0,
+        settings.closureMessage,
+        settings.overrideExpiresAt,
+        settings.updatedAt
+      )
+      .run();
+    return settings;
+  }
+  return mutateDatabase((db) => {
+    db.clinicSettings = settings;
+    return settings;
+  });
+}
+
+export async function insertGalleryItem(
+  item: Omit<StoredGalleryItem, "order">
+): Promise<StoredGalleryItem> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const maxRow = await d1
+      .prepare("SELECT COALESCE(MAX(sort_order), -1) AS max_order FROM gallery")
+      .first<{ max_order: number }>();
+    const order = Number(maxRow?.max_order ?? -1) + 1;
+    const created: StoredGalleryItem = { ...item, order };
+    await d1
+      .prepare(
+        "INSERT INTO gallery (id, title, alt_text, label, image_url, filename, imagekit_file_id, sort_order, is_published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+      .bind(
+        created._id,
+        created.title,
+        created.altText,
+        created.label,
+        created.imageUrl,
+        created.filename,
+        created.imagekitFileId ?? "",
+        created.order,
+        created.isPublished ? 1 : 0,
+        created.createdAt,
+        created.updatedAt
+      )
+      .run();
+    return created;
+  }
+  return mutateDatabase((db) => {
+    const maxOrder = db.gallery.reduce((m, g) => (g.order > m ? g.order : m), -1);
+    const created: StoredGalleryItem = { ...item, order: maxOrder + 1 };
+    db.gallery.push(created);
+    return created;
+  });
+}
+
+export async function updateGalleryItem(
+  id: string,
+  updater: (item: StoredGalleryItem) => void
+): Promise<StoredGalleryItem | null> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const row = await d1
+      .prepare("SELECT * FROM gallery WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    const item: StoredGalleryItem = {
+      _id: String(row.id),
+      title: String(row.title),
+      altText: String(row.alt_text),
+      label: String(row.label ?? "Clinic"),
+      imageUrl: String(row.image_url),
+      filename: String(row.filename ?? ""),
+      imagekitFileId: String(row.imagekit_file_id ?? ""),
+      order: Number(row.sort_order ?? 0),
+      isPublished: Boolean(row.is_published),
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+    updater(item);
+    await d1
+      .prepare(
+        "UPDATE gallery SET title = ?, alt_text = ?, label = ?, image_url = ?, filename = ?, imagekit_file_id = ?, sort_order = ?, is_published = ?, updated_at = ? WHERE id = ?"
+      )
+      .bind(
+        item.title,
+        item.altText,
+        item.label,
+        item.imageUrl,
+        item.filename,
+        item.imagekitFileId ?? "",
+        item.order,
+        item.isPublished ? 1 : 0,
+        item.updatedAt,
+        id
+      )
+      .run();
+    return item;
+  }
+  return mutateDatabase((db) => {
+    const item = db.gallery.find((g) => g._id === id);
+    if (!item) return null;
+    updater(item);
+    return item;
+  });
+}
+
+export async function deleteGalleryItem(id: string): Promise<StoredGalleryItem | null> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const row = await d1
+      .prepare("SELECT * FROM gallery WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    await d1.prepare("DELETE FROM gallery WHERE id = ?").bind(id).run();
+    return {
+      _id: String(row.id),
+      title: String(row.title),
+      altText: String(row.alt_text),
+      label: String(row.label ?? "Clinic"),
+      imageUrl: String(row.image_url),
+      filename: String(row.filename ?? ""),
+      imagekitFileId: String(row.imagekit_file_id ?? ""),
+      order: Number(row.sort_order ?? 0),
+      isPublished: Boolean(row.is_published),
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+  return mutateDatabase((db) => {
+    const idx = db.gallery.findIndex((g) => g._id === id);
+    if (idx === -1) return null;
+    const [deleted] = db.gallery.splice(idx, 1);
+    return deleted;
+  });
+}
+
+export async function reorderGalleryItems(ids: string[]): Promise<StoredGalleryItem[]> {
+  const now = new Date().toISOString();
+  const d1 = await getD1Database();
+  if (d1) {
+    const stmts = ids.map((id, idx) =>
+      d1
+        .prepare("UPDATE gallery SET sort_order = ?, updated_at = ? WHERE id = ?")
+        .bind(idx, now, id)
+    );
+    if (stmts.length > 0) await d1.batch(stmts);
+    const db = await readDatabase();
+    return [...db.gallery].sort((a, b) => a.order - b.order);
+  }
+  return mutateDatabase((db) => {
+    const rank = new Map<string, number>();
+    ids.forEach((id, i) => rank.set(id, i));
+    db.gallery.forEach((item) => {
+      const r = rank.get(item._id);
+      if (r !== undefined) {
+        item.order = r;
+        item.updatedAt = now;
+      }
+    });
+    return [...db.gallery].sort((a, b) => a.order - b.order);
+  });
+}
+
+export async function insertServiceInfoItem(
+  item: StoredServiceInfoItem
+): Promise<StoredServiceInfoItem> {
+  const d1 = await getD1Database();
+  if (d1) {
+    await d1
+      .prepare(
+        "INSERT INTO services_and_info (id, slug, entry_type, title, short_description, full_details, destination, image_url, image_filename, imagekit_file_id, image_alt, price_type, price_amount, sort_order, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+      .bind(
+        item._id,
+        item.slug ?? "",
+        item.entryType,
+        item.title,
+        item.shortDescription,
+        item.fullDetails,
+        item.destination,
+        item.imageUrl,
+        item.imageFilename,
+        item.imagekitFileId ?? "",
+        item.imageAlt,
+        item.priceType,
+        item.priceAmount,
+        item.order,
+        item.status,
+        item.createdAt,
+        item.updatedAt
+      )
+      .run();
+    return item;
+  }
+  return mutateDatabase((db) => {
+    db.servicesAndInfo.push(item);
+    return item;
+  });
+}
+
+export async function updateServiceInfoItem(
+  id: string,
+  updater: (item: StoredServiceInfoItem) => void
+): Promise<StoredServiceInfoItem | null> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const row = await d1
+      .prepare("SELECT * FROM services_and_info WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    const item: StoredServiceInfoItem = {
+      _id: String(row.id),
+      slug: String(row.slug ?? ""),
+      entryType: row.entry_type === "info" ? "info" : "service",
+      title: String(row.title),
+      shortDescription: String(row.short_description),
+      fullDetails: String(row.full_details ?? ""),
+      destination: String(row.destination) as ServiceDestination,
+      imageUrl: String(row.image_url ?? ""),
+      imageFilename: String(row.image_filename ?? ""),
+      imagekitFileId: String(row.imagekit_file_id ?? ""),
+      imageAlt: String(row.image_alt ?? ""),
+      priceType: String(row.price_type ?? "none") as ServicePriceType,
+      priceAmount:
+        row.price_amount === null || row.price_amount === undefined
+          ? null
+          : Number(row.price_amount),
+      order: Number(row.sort_order ?? 0),
+      status: row.status === "draft" ? "draft" : "published",
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+    updater(item);
+    await d1
+      .prepare(
+        "UPDATE services_and_info SET slug = ?, entry_type = ?, title = ?, short_description = ?, full_details = ?, destination = ?, image_url = ?, image_filename = ?, imagekit_file_id = ?, image_alt = ?, price_type = ?, price_amount = ?, sort_order = ?, status = ?, updated_at = ? WHERE id = ?"
+      )
+      .bind(
+        item.slug ?? "",
+        item.entryType,
+        item.title,
+        item.shortDescription,
+        item.fullDetails,
+        item.destination,
+        item.imageUrl,
+        item.imageFilename,
+        item.imagekitFileId ?? "",
+        item.imageAlt,
+        item.priceType,
+        item.priceAmount,
+        item.order,
+        item.status,
+        item.updatedAt,
+        id
+      )
+      .run();
+    return item;
+  }
+  return mutateDatabase((db) => {
+    const item = db.servicesAndInfo.find((s) => s._id === id);
+    if (!item) return null;
+    updater(item);
+    return item;
+  });
+}
+
+export async function deleteServiceInfoItem(
+  id: string
+): Promise<StoredServiceInfoItem | null> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const row = await d1
+      .prepare("SELECT * FROM services_and_info WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    await d1.prepare("DELETE FROM services_and_info WHERE id = ?").bind(id).run();
+    return {
+      _id: String(row.id),
+      slug: String(row.slug ?? ""),
+      entryType: row.entry_type === "info" ? "info" : "service",
+      title: String(row.title),
+      shortDescription: String(row.short_description),
+      fullDetails: String(row.full_details ?? ""),
+      destination: String(row.destination) as ServiceDestination,
+      imageUrl: String(row.image_url ?? ""),
+      imageFilename: String(row.image_filename ?? ""),
+      imagekitFileId: String(row.imagekit_file_id ?? ""),
+      imageAlt: String(row.image_alt ?? ""),
+      priceType: String(row.price_type ?? "none") as ServicePriceType,
+      priceAmount:
+        row.price_amount === null || row.price_amount === undefined
+          ? null
+          : Number(row.price_amount),
+      order: Number(row.sort_order ?? 0),
+      status: row.status === "draft" ? "draft" : "published",
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+  return mutateDatabase((db) => {
+    const idx = db.servicesAndInfo.findIndex((s) => s._id === id);
+    if (idx === -1) return null;
+    const [deleted] = db.servicesAndInfo.splice(idx, 1);
+    return deleted;
+  });
+}
+
+export async function insertProductItem(
+  item: StoredProductItem
+): Promise<StoredProductItem> {
+  const d1 = await getD1Database();
+  if (d1) {
+    await d1
+      .prepare(
+        "INSERT INTO products (id, slug, name, category, collection, badge, size_label, description, full_description, usage_text, key_focus_json, price_amount, image_url, image_filename, imagekit_file_id, image_alt, secondary_image_url, secondary_image_alt, featured_on_home, sort_order, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      )
+      .bind(
+        item._id,
+        item.slug,
+        item.name,
+        item.category,
+        item.collection,
+        item.badge,
+        item.sizeLabel,
+        item.description,
+        item.fullDescription,
+        item.usage,
+        JSON.stringify(item.keyFocus),
+        item.priceAmount,
+        item.imageUrl,
+        item.imageFilename,
+        item.imagekitFileId ?? "",
+        item.imageAlt,
+        item.secondaryImageUrl ?? "",
+        item.secondaryImageAlt ?? "",
+        item.featuredOnHome ? 1 : 0,
+        item.order,
+        item.status,
+        item.createdAt,
+        item.updatedAt
+      )
+      .run();
+    return item;
+  }
+  return mutateDatabase((db) => {
+    db.products.push(item);
+    return item;
+  });
+}
+
+export async function updateProductItem(
+  id: string,
+  updater: (item: StoredProductItem) => void
+): Promise<StoredProductItem | null> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const row = await d1
+      .prepare("SELECT * FROM products WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    const item: StoredProductItem = {
+      _id: String(row.id),
+      slug: String(row.slug),
+      name: String(row.name),
+      category: String(row.category),
+      collection: String(row.collection) as ProductCollection,
+      badge: String(row.badge ?? ""),
+      sizeLabel: String(row.size_label ?? ""),
+      description: String(row.description),
+      fullDescription: String(row.full_description ?? ""),
+      usage: String(row.usage_text ?? ""),
+      keyFocus: JSON.parse(String(row.key_focus_json || "[]")) as string[],
+      priceAmount:
+        row.price_amount === null || row.price_amount === undefined
+          ? null
+          : Number(row.price_amount),
+      imageUrl: String(row.image_url ?? ""),
+      imageFilename: String(row.image_filename ?? ""),
+      imagekitFileId: String(row.imagekit_file_id ?? ""),
+      imageAlt: String(row.image_alt ?? ""),
+      secondaryImageUrl: row.secondary_image_url
+        ? String(row.secondary_image_url)
+        : undefined,
+      secondaryImageAlt: row.secondary_image_alt
+        ? String(row.secondary_image_alt)
+        : undefined,
+      featuredOnHome: Boolean(row.featured_on_home),
+      order: Number(row.sort_order ?? 0),
+      status: row.status === "draft" ? "draft" : "published",
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+    updater(item);
+    await d1
+      .prepare(
+        "UPDATE products SET name = ?, category = ?, collection = ?, badge = ?, size_label = ?, description = ?, full_description = ?, usage_text = ?, key_focus_json = ?, price_amount = ?, image_url = ?, image_filename = ?, imagekit_file_id = ?, image_alt = ?, featured_on_home = ?, status = ?, updated_at = ? WHERE id = ?"
+      )
+      .bind(
+        item.name,
+        item.category,
+        item.collection,
+        item.badge,
+        item.sizeLabel,
+        item.description,
+        item.fullDescription,
+        item.usage,
+        JSON.stringify(item.keyFocus),
+        item.priceAmount,
+        item.imageUrl,
+        item.imageFilename,
+        item.imagekitFileId ?? "",
+        item.imageAlt,
+        item.featuredOnHome ? 1 : 0,
+        item.status,
+        item.updatedAt,
+        id
+      )
+      .run();
+    return item;
+  }
+  return mutateDatabase((db) => {
+    const item = db.products.find((p) => p._id === id);
+    if (!item) return null;
+    updater(item);
+    return item;
+  });
+}
+
+export async function deleteProductItem(
+  id: string
+): Promise<StoredProductItem | null> {
+  const d1 = await getD1Database();
+  if (d1) {
+    const row = await d1
+      .prepare("SELECT * FROM products WHERE id = ?")
+      .bind(id)
+      .first<Record<string, unknown>>();
+    if (!row) return null;
+    await d1.prepare("DELETE FROM products WHERE id = ?").bind(id).run();
+    return {
+      _id: String(row.id),
+      slug: String(row.slug),
+      name: String(row.name),
+      category: String(row.category),
+      collection: String(row.collection) as ProductCollection,
+      badge: String(row.badge ?? ""),
+      sizeLabel: String(row.size_label ?? ""),
+      description: String(row.description),
+      fullDescription: String(row.full_description ?? ""),
+      usage: String(row.usage_text ?? ""),
+      keyFocus: JSON.parse(String(row.key_focus_json || "[]")) as string[],
+      priceAmount:
+        row.price_amount === null || row.price_amount === undefined
+          ? null
+          : Number(row.price_amount),
+      imageUrl: String(row.image_url ?? ""),
+      imageFilename: String(row.image_filename ?? ""),
+      imagekitFileId: String(row.imagekit_file_id ?? ""),
+      imageAlt: String(row.image_alt ?? ""),
+      secondaryImageUrl: row.secondary_image_url
+        ? String(row.secondary_image_url)
+        : undefined,
+      secondaryImageAlt: row.secondary_image_alt
+        ? String(row.secondary_image_alt)
+        : undefined,
+      featuredOnHome: Boolean(row.featured_on_home),
+      order: Number(row.sort_order ?? 0),
+      status: row.status === "draft" ? "draft" : "published",
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+    };
+  }
+  return mutateDatabase((db) => {
+    const idx = db.products.findIndex((p) => p._id === id);
+    if (idx === -1) return null;
+    const [deleted] = db.products.splice(idx, 1);
+    return deleted;
+  });
 }
 
 export function getTodayIST(): string {

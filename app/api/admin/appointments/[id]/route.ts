@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { privateJson, requireAdmin } from "@/lib/server/auth";
-import { APPOINTMENT_STATUSES, mutateDatabase } from "@/lib/server/store";
+import { APPOINTMENT_STATUSES, updateAppointmentStatus } from "@/lib/server/store";
 
 const patchSchema = z.object({
   status: z.enum(APPOINTMENT_STATUSES),
@@ -29,13 +29,7 @@ export async function PATCH(
     );
   }
 
-  const updated = await mutateDatabase((db) => {
-    const item = db.appointments.find((a) => a._id === id);
-    if (!item) return null;
-    item.status = parsed.data.status;
-    item.updatedAt = new Date().toISOString();
-    return item;
-  });
+  const updated = await updateAppointmentStatus(id, parsed.data.status);
 
   if (!updated) {
     return privateJson(

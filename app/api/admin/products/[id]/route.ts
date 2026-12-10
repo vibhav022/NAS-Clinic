@@ -5,7 +5,11 @@ import {
   resolveCollectionFromCategory,
   revalidateCatalogPaths,
 } from "@/lib/server/catalog";
-import { mutateDatabase, type PublishStatus } from "@/lib/server/store";
+import {
+  deleteProductItem,
+  updateProductItem,
+  type PublishStatus,
+} from "@/lib/server/store";
 import {
   deleteStoredGalleryImage,
   saveValidatedGalleryImage,
@@ -164,10 +168,7 @@ export async function PATCH(
 
     let previousFilename = "";
     let previousFileId = "";
-    const updated = await mutateDatabase((db) => {
-      const item = db.products.find((p) => p._id === id);
-      if (!item) return null;
-
+    const updated = await updateProductItem(id, (item) => {
       if (name !== undefined) item.name = name;
       if (category !== undefined) {
         item.category = category;
@@ -253,12 +254,7 @@ export async function DELETE(
   await ensureCatalogSeeded();
   const { id } = await context.params;
 
-  const removed = await mutateDatabase((db) => {
-    const idx = db.products.findIndex((p) => p._id === id);
-    if (idx === -1) return null;
-    const [deleted] = db.products.splice(idx, 1);
-    return deleted;
-  });
+  const removed = await deleteProductItem(id);
 
   if (!removed) {
     return privateJson(

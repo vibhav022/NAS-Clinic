@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { z } from "zod";
 import { publicNoStoreJson } from "@/lib/server/auth";
-import { mutateDatabase, normalisePhoneDigits } from "@/lib/server/store";
+import { insertEnquiry, normalisePhoneDigits } from "@/lib/server/store";
 
 const ENQUIRY_SUBJECTS = [
   "general",
@@ -57,21 +57,17 @@ export async function POST(request: Request) {
     }
 
     const now = new Date().toISOString();
-    const record = await mutateDatabase((db) => {
-      const item = {
-        _id: crypto.randomUUID(),
-        name: parsed.data.name,
-        phone: parsed.data.phone,
-        email: parsed.data.email,
-        subject: parsed.data.subject,
-        message: parsed.data.message,
-        source: "website" as const,
-        status: "new" as const,
-        createdAt: now,
-        updatedAt: now,
-      };
-      db.enquiries.unshift(item);
-      return item;
+    const record = await insertEnquiry({
+      _id: crypto.randomUUID(),
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      email: parsed.data.email,
+      subject: parsed.data.subject,
+      message: parsed.data.message,
+      source: "website",
+      status: "new",
+      createdAt: now,
+      updatedAt: now,
     });
 
     return publicNoStoreJson(

@@ -7,7 +7,8 @@ import {
   slugifyText,
 } from "@/lib/server/catalog";
 import {
-  mutateDatabase,
+  deleteServiceInfoItem,
+  updateServiceInfoItem,
   type PublishStatus,
   type ServiceDestination,
   type ServiceEntryType,
@@ -184,10 +185,7 @@ export async function PATCH(
 
     let previousFilename = "";
     let previousFileId = "";
-    const updated = await mutateDatabase((db) => {
-      const item = db.servicesAndInfo.find((s) => s._id === id);
-      if (!item) return null;
-
+    const updated = await updateServiceInfoItem(id, (item) => {
       if (entryType !== undefined) item.entryType = entryType;
       if (title !== undefined) {
         item.title = title;
@@ -278,12 +276,7 @@ export async function DELETE(
   await ensureCatalogSeeded();
   const { id } = await context.params;
 
-  const removed = await mutateDatabase((db) => {
-    const idx = db.servicesAndInfo.findIndex((s) => s._id === id);
-    if (idx === -1) return null;
-    const [deleted] = db.servicesAndInfo.splice(idx, 1);
-    return deleted;
-  });
+  const removed = await deleteServiceInfoItem(id);
 
   if (!removed) {
     return privateJson(

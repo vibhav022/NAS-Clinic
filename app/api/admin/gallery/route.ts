@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { privateJson, requireAdmin } from "@/lib/server/auth";
-import { mutateDatabase, readDatabase } from "@/lib/server/store";
+import { insertGalleryItem } from "@/lib/server/store";
 import { saveValidatedGalleryImage } from "@/lib/server/upload";
 
 export async function GET() {
@@ -69,26 +69,17 @@ export async function POST(request: Request) {
     });
     const now = new Date().toISOString();
 
-    const item = await mutateDatabase((db) => {
-      const maxOrder = db.gallery.reduce(
-        (max, g) => (g.order > max ? g.order : max),
-        -1
-      );
-      const created = {
-        _id: crypto.randomUUID(),
-        title,
-        altText,
-        label: label.slice(0, 40),
-        imageUrl: saved.imageUrl,
-        filename: saved.filename,
-        imagekitFileId: saved.imagekitFileId,
-        order: maxOrder + 1,
-        isPublished,
-        createdAt: now,
-        updatedAt: now,
-      };
-      db.gallery.push(created);
-      return created;
+    const item = await insertGalleryItem({
+      _id: crypto.randomUUID(),
+      title,
+      altText,
+      label: label.slice(0, 40),
+      imageUrl: saved.imageUrl,
+      filename: saved.filename,
+      imagekitFileId: saved.imagekitFileId,
+      isPublished,
+      createdAt: now,
+      updatedAt: now,
     });
 
     return privateJson({ success: true, data: item }, 201);

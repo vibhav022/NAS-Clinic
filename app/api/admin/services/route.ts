@@ -7,7 +7,8 @@ import {
   slugifyText,
 } from "@/lib/server/catalog";
 import {
-  mutateDatabase,
+  insertServiceInfoItem,
+  readDatabase,
   type PublishStatus,
   type ServiceDestination,
   type ServiceEntryType,
@@ -173,35 +174,32 @@ export async function POST(request: Request) {
 
     let created;
     try {
-      created = await mutateDatabase((db) => {
-        const destItems = db.servicesAndInfo.filter(
-          (i) => i.destination === (destination as ServiceDestination)
-        );
-        const maxOrder = destItems.reduce(
-          (max, i) => (i.order > max ? i.order : max),
-          -1
-        );
-        const item = {
-          _id: crypto.randomUUID(),
-          slug: slugifyText(title),
-          entryType,
-          title,
-          shortDescription,
-          fullDetails: fullDetails.slice(0, 3000),
-          destination: destination as ServiceDestination,
-          imageUrl,
-          imageFilename,
-          imagekitFileId,
-          imageAlt: imageAlt.slice(0, 200) || (imageUrl ? title : ""),
-          priceType: priceResult.priceType,
-          priceAmount: priceResult.priceAmount,
-          order: Number.isFinite(parsedOrder) ? Math.round(parsedOrder) : maxOrder + 1,
-          status,
-          createdAt: now,
-          updatedAt: now,
-        };
-        db.servicesAndInfo.push(item);
-        return item;
+      const db = await readDatabase();
+      const destItems = db.servicesAndInfo.filter(
+        (i) => i.destination === (destination as ServiceDestination)
+      );
+      const maxOrder = destItems.reduce(
+        (max, i) => (i.order > max ? i.order : max),
+        -1
+      );
+      created = await insertServiceInfoItem({
+        _id: crypto.randomUUID(),
+        slug: slugifyText(title),
+        entryType,
+        title,
+        shortDescription,
+        fullDetails: fullDetails.slice(0, 3000),
+        destination: destination as ServiceDestination,
+        imageUrl,
+        imageFilename,
+        imagekitFileId,
+        imageAlt: imageAlt.slice(0, 200) || (imageUrl ? title : ""),
+        priceType: priceResult.priceType,
+        priceAmount: priceResult.priceAmount,
+        order: Number.isFinite(parsedOrder) ? Math.round(parsedOrder) : maxOrder + 1,
+        status,
+        createdAt: now,
+        updatedAt: now,
       });
     } catch (err) {
       if (imageFilename) await deleteStoredGalleryImage(imageFilename);

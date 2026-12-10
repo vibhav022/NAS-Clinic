@@ -4,7 +4,7 @@ import { privateJson, requireAdmin } from "@/lib/server/auth";
 import {
   ENQUIRY_SOURCES,
   ENQUIRY_STATUSES,
-  mutateDatabase,
+  insertEnquiry,
   normalisePhoneDigits,
   readDatabase,
 } from "@/lib/server/store";
@@ -132,21 +132,17 @@ export async function POST(request: Request) {
   }
 
   const now = new Date().toISOString();
-  const created = await mutateDatabase((db) => {
-    const item = {
-      _id: crypto.randomUUID(),
-      name: parsed.data.name,
-      phone: parsed.data.phone,
-      email: parsed.data.email,
-      subject: parsed.data.subject,
-      message: parsed.data.message,
-      source: parsed.data.source,
-      status: parsed.data.status,
-      createdAt: now,
-      updatedAt: now,
-    };
-    db.enquiries.unshift(item);
-    return item;
+  const created = await insertEnquiry({
+    _id: crypto.randomUUID(),
+    name: parsed.data.name,
+    phone: parsed.data.phone,
+    email: parsed.data.email,
+    subject: parsed.data.subject,
+    message: parsed.data.message,
+    source: parsed.data.source,
+    status: parsed.data.status,
+    createdAt: now,
+    updatedAt: now,
   });
 
   return privateJson({ success: true, data: created }, 201);

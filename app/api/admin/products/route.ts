@@ -7,7 +7,7 @@ import {
   revalidateCatalogPaths,
   slugifyText,
 } from "@/lib/server/catalog";
-import { mutateDatabase, type PublishStatus } from "@/lib/server/store";
+import { insertProductItem, readDatabase, type PublishStatus } from "@/lib/server/store";
 import {
   deleteStoredGalleryImage,
   saveValidatedGalleryImage,
@@ -123,45 +123,42 @@ export async function POST(request: Request) {
     const now = new Date().toISOString();
     let created;
     try {
-      created = await mutateDatabase((db) => {
-        const baseSlug = slugifyText(name) || `product-${Date.now()}`;
-        const existingSlugs = new Set(db.products.map((p) => p.slug));
-        let uniqueSlug = baseSlug;
-        let counter = 2;
-        while (existingSlugs.has(uniqueSlug)) {
-          uniqueSlug = `${baseSlug}-${counter++}`;
-        }
+      const db = await readDatabase();
+      const baseSlug = slugifyText(name) || `product-${Date.now()}`;
+      const existingSlugs = new Set(db.products.map((p) => p.slug));
+      let uniqueSlug = baseSlug;
+      let counter = 2;
+      while (existingSlugs.has(uniqueSlug)) {
+        uniqueSlug = `${baseSlug}-${counter++}`;
+      }
 
-        const maxOrder = db.products.reduce(
-          (max, p) => (p.order > max ? p.order : max),
-          -1
-        );
+      const maxOrder = db.products.reduce(
+        (max, p) => (p.order > max ? p.order : max),
+        -1
+      );
 
-        const item = {
-          _id: crypto.randomUUID(),
-          slug: uniqueSlug,
-          name,
-          category,
-          collection: resolveCollectionFromCategory(category),
-          badge: badge.slice(0, 40),
-          sizeLabel: sizeLabel.slice(0, 80),
-          description,
-          fullDescription: (fullDescription || description).slice(0, 3000),
-          usage: usage.slice(0, 600),
-          keyFocus,
-          priceAmount,
-          imageUrl,
-          imageFilename,
-          imagekitFileId,
-          imageAlt: imageAlt.slice(0, 200) || (imageUrl ? name : ""),
-          featuredOnHome,
-          order: maxOrder + 1,
-          status,
-          createdAt: now,
-          updatedAt: now,
-        };
-        db.products.push(item);
-        return item;
+      created = await insertProductItem({
+        _id: crypto.randomUUID(),
+        slug: uniqueSlug,
+        name,
+        category,
+        collection: resolveCollectionFromCategory(category),
+        badge: badge.slice(0, 40),
+        sizeLabel: sizeLabel.slice(0, 80),
+        description,
+        fullDescription: (fullDescription || description).slice(0, 3000),
+        usage: usage.slice(0, 600),
+        keyFocus,
+        priceAmount,
+        imageUrl,
+        imageFilename,
+        imagekitFileId,
+        imageAlt: imageAlt.slice(0, 200) || (imageUrl ? name : ""),
+        featuredOnHome,
+        order: maxOrder + 1,
+        status,
+        createdAt: now,
+        updatedAt: now,
       });
     } catch (err) {
       if (imageFilename) await deleteStoredGalleryImage(imageFilename);

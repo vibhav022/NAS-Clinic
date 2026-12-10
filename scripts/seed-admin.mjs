@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import readline from "node:readline";
+import { fileURLToPath } from "node:url";
 
 function parseArgs(argv) {
   let databaseId = "";
@@ -109,13 +110,18 @@ ON CONFLICT(email) DO UPDATE SET
     sql,
   ];
 
-  execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", args, {
+const wranglerPath = fileURLToPath(
+    new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url)
+  );
+
+  execFileSync(process.execPath, [wranglerPath, ...args.slice(1)], {
     stdio: "inherit",
   });
-  console.log(`Admin user "${email}" seeded in D1 (${databaseId}).`);
+
+  console.log(`Admin user "${email}" seeded in D1.`);
 }
 
 main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+  console.error(`Admin setup failed (${err.code ?? err.status ?? "unknown error"}).`);
+  process.exitCode = 1;
 });

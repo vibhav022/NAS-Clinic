@@ -4,6 +4,8 @@ import { getD1Database } from "./d1";
 import {
   mutateDatabase,
   readDatabase,
+  readPublishedProducts,
+  readPublishedServicesByDestination,
   type ClinicDatabase,
   type ProductCollection,
   type ServiceDestination,
@@ -19,39 +21,39 @@ export const SERVICE_DESTINATIONS: {
   route: string;
   sectionDescription: string;
 }[] = [
-  {
-    value: "skin-aesthetics",
-    label: "Skin & Aesthetics",
-    route: "/skin-aesthetics",
-    sectionDescription:
-      "Appears in the All Skin Services section on /skin-aesthetics.",
-  },
-  {
-    value: "hair-care",
-    label: "Hair & Scalp Care",
-    route: "/hair-care",
-    sectionDescription:
-      "Appears in the Hair & Scalp Care treatments section on /hair-care.",
-  },
-  {
-    value: "wellness",
-    label: "Women's Wellness",
-    route: "/wellness",
-    sectionDescription:
-      "Appears in the Programme Highlights section on /wellness.",
-  },
-];
+    {
+      value: "skin-aesthetics",
+      label: "Skin & Aesthetics",
+      route: "/skin-aesthetics",
+      sectionDescription:
+        "Appears in the All Skin Services section on /skin-aesthetics.",
+    },
+    {
+      value: "hair-care",
+      label: "Hair & Scalp Care",
+      route: "/hair-care",
+      sectionDescription:
+        "Appears in the Hair & Scalp Care treatments section on /hair-care.",
+    },
+    {
+      value: "wellness",
+      label: "Women's Wellness",
+      route: "/wellness",
+      sectionDescription:
+        "Appears in the Programme Highlights section on /wellness.",
+    },
+  ];
 
 export const AL_BEAUTY_CATEGORIES: {
   category: string;
   collection: ProductCollection;
 }[] = [
-  { category: "Lip Care", collection: "lip-care" },
-  { category: "Hair & Scalp Care", collection: "hair-scalp-care" },
-  { category: "Acne & Clarity", collection: "skincare" },
-  { category: "Skin Barrier", collection: "skincare" },
-  { category: "Radiance & Glow", collection: "skincare" },
-];
+    { category: "Lip Care", collection: "lip-care" },
+    { category: "Hair & Scalp Care", collection: "hair-scalp-care" },
+    { category: "Acne & Clarity", collection: "skincare" },
+    { category: "Skin Barrier", collection: "skincare" },
+    { category: "Radiance & Glow", collection: "skincare" },
+  ];
 
 export function resolveCollectionFromCategory(
   category: string
@@ -366,7 +368,7 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
     const now = new Date().toISOString();
 
     if (!draft.catalogSeeded.servicesV1) {
-      const existingIds = new Set(draft.servicesAndInfo.map((s) => s._id));
+      const existingIds = new Set(draft.servicesAndInfo.map((item) => item._id));
       for (const item of buildInitialServiceSeedItems(now)) {
         if (!existingIds.has(item._id)) {
           draft.servicesAndInfo.push(item);
@@ -376,7 +378,7 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
     }
 
     if (!draft.catalogSeeded.productsV1) {
-      const existingSlugs = new Set(draft.products.map((p) => p.slug));
+      const existingSlugs = new Set(draft.products.map((item) => item.slug));
       for (const item of buildInitialProductSeedItems(now)) {
         if (!existingSlugs.has(item.slug)) {
           draft.products.push(item);
@@ -392,6 +394,8 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
 export async function getPublishedServicesByDestination(
   destination: ServiceDestination
 ): Promise<StoredServiceInfoItem[]> {
+  const items = await readPublishedServicesByDestination(destination);
+  if (items.length > 0) return items;
   const db = await ensureCatalogSeeded();
   return db.servicesAndInfo
     .filter((item) => item.destination === destination && item.status === "published")
@@ -399,6 +403,8 @@ export async function getPublishedServicesByDestination(
 }
 
 export async function getPublishedProducts(): Promise<StoredProductItem[]> {
+  const items = await readPublishedProducts();
+  if (items.length > 0) return items;
   const db = await ensureCatalogSeeded();
   return db.products
     .filter((item) => item.status === "published")

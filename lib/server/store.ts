@@ -329,14 +329,14 @@ async function readFromD1(d1: D1Database): Promise<ClinicDatabase> {
     },
     clinicSettings: settingsRow
       ? {
-          mode: String(settingsRow.mode ?? "follow_hours") as ClinicStatusMode,
-          hoursConfirmed: Boolean(settingsRow.hours_confirmed),
-          closureMessage: String(settingsRow.closure_message ?? ""),
-          overrideExpiresAt: settingsRow.override_expires_at
-            ? String(settingsRow.override_expires_at)
-            : null,
-          updatedAt: String(settingsRow.updated_at),
-        }
+        mode: String(settingsRow.mode ?? "follow_hours") as ClinicStatusMode,
+        hoursConfirmed: Boolean(settingsRow.hours_confirmed),
+        closureMessage: String(settingsRow.closure_message ?? ""),
+        overrideExpiresAt: settingsRow.override_expires_at
+          ? String(settingsRow.override_expires_at)
+          : null,
+        updatedAt: String(settingsRow.updated_at),
+      }
       : structuredClone(DEFAULT_DB.clinicSettings),
   };
 }
@@ -1144,4 +1144,103 @@ export function normalisePhoneDigits(raw: string): string {
     return digits.slice(2);
   }
   return digits;
+}
+
+export async function readClinicSettings(): Promise<StoredClinicSettings> {
+  const d1 = await getD1Database();
+  if (!d1) {
+    const db = await readDatabase();
+    return db.clinicSettings;
+  }
+  const settingsRow = await d1
+    .prepare("SELECT * FROM clinic_settings WHERE id = 1")
+    .first<Record<string, unknown>>();
+  return settingsRow
+    ? {
+      mode: String(settingsRow.mode ?? "follow_hours") as ClinicStatusMode,
+      hoursConfirmed: Boolean(settingsRow.hours_confirmed),
+      closureMessage: String(settingsRow.closure_message ?? ""),
+      overrideExpiresAt: settingsRow.override_expires_at
+        ? String(settingsRow.override_expires_at)
+        : null,
+      updatedAt: String(settingsRow.updated_at),
+    }
+    : structuredClone(DEFAULT_DB.clinicSettings);
+}
+
+export async function readPublishedServicesByDestination(
+  destination: ServiceDestination
+): Promise<StoredServiceInfoItem[]> {
+  const d1 = await getD1Database();
+  if (!d1) {
+    const db = await readDatabase();
+    return db.servicesAndInfo
+      .filter((item) => item.destination === destination && item.status === "published")
+      .sort((a, b) => a.order - b.order);
+  }
+  const res = await d1
+    .prepare(
+      "SELECT * FROM services_and_info WHERE destination = ? AND status = 'published' ORDER BY sort_order ASC"
+    )
+    .bind(destination)
+    .all<Record<string, unknown>>();
+  return res.results.map((r) => ({
+    _id: String(r.id),
+    slug: String(r.slug ?? ""),
+    entryType: r.entry_type === "info" ? "info" : "service",
+    title: String(r.title),
+    shortDescription: String(r.short_description),
+    fullDetails: String(r.full_details ?? ""),
+    destination: String(r.destination) as ServiceDestination,
+    imageUrl: String(r.image_url ?? ""),
+    imageFilename: String(r.image_filename ?? ""),
+    imagekitFileId: String(r.imagekit_file_id ?? ""),
+    imageAlt: String(r.image_alt ?? ""),
+    priceType: String(r.price_type ?? "none") as ServicePriceType,
+    priceAmount: r.price_amount === null || r.price_amount === undefined ? null : Number(r.price_amount),
+    order: Number(r.sort_order ?? 0),
+    status: r.status === "draft" ? "draft" : "published",
+    createdAt: String(r.created_at),
+    updatedAt: String(r.updated_at),
+  }));
+}
+
+export async function readPublishedProducts(): Promise<StoredProductItem[]> {
+  const d1 = await getD1Database();
+  if (!d1) {
+    const db = await readDatabase();
+    return db.products
+      .filter((item) => item.status === "published")
+      .sort((a, b) => a.order - b.order);
+  }
+  const res = await d1
+    .prepare(
+      "SELECT * FROM products WHERE status = 'published' ORDER BY sort_order ASC"
+    )
+    .all<Record<string, unknown>>();
+  return res.results.map((r) => ({
+    _id: String(r.id),
+    slug: String(r.slug),
+    name: String(r.name),
+    category: String(r.category),
+    collection: String(r.collection) as ProductCollection,
+    badge: String(r.badge ?? ""),
+    sizeLabel: String(r.size_label ?? ""),
+    description: String(r.description),
+    fullDescription: String(r.full_description ?? ""),
+    usage: String(r.usage_text ?? ""),
+    keyFocus: JSON.parse(String(r.key_focus_json || "[]")) as string[],
+    priceAmount: r.price_amount === null || r.price_amount === undefined ? null : Number(r.price_amount),
+    imageUrl: String(r.image_url ?? ""),
+    imageFilename: String(r.image_filename ?? ""),
+    imagekitFileId: String(r.imagekit_file_id ?? ""),
+    imageAlt: String(r.image_alt ?? ""),
+    secondaryImageUrl: r.secondary_image_url ? String(r.secondary_image_url) : undefined,
+    secondaryImageAlt: r.secondary_image_alt ? String(r.secondary_image_alt) : undefined,
+    featuredOnHome: Boolean(r.featured_on_home),
+    order: Number(r.sort_order ?? 0),
+    status: r.status === "draft" ? "draft" : "published",
+    createdAt: String(r.created_at),
+    updatedAt: String(r.updated_at),
+  }));
 }

@@ -1,9 +1,9 @@
 import { publicNoStoreJson } from "@/lib/server/auth";
 import { computeClinicStatus } from "@/lib/server/clinicStatus";
-import { readDatabase } from "@/lib/server/store";
+import { readClinicSettings } from "@/lib/server/store";
 
 export async function GET() {
-  const db = await readDatabase();
-  const status = computeClinicStatus(db.clinicSettings);
+  const settings = await readClinicSettings();
+  const status = computeClinicStatus(settings);
   return publicNoStoreJson({ success: true, data: status });
 }

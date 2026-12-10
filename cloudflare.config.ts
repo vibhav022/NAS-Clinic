@@ -20,7 +20,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       DB: bindings.d1({
         id: "e014d3d8-d6a0-427e-bf4b-dea00a002ea6",
-        name: "nas-clinic-db",
+        // name: "nas-clinic-db",
       }),
     },
   }),

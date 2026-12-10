@@ -69,7 +69,7 @@ export default function AboutPage() {
                 Book Your Consultation
               </PrimaryButton>
               <SecondaryButton href="/doctor" size="md">
-                Meet Dr. Alfia
+                Meet Dr. Alfina
               </SecondaryButton>
             </>
           }

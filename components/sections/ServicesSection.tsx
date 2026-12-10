@@ -31,7 +31,7 @@ const TREATMENTS = [
     description:
       "Evidence-driven aesthetic protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
     highlights: [
-      "HydraFacial MD Protocol",
+      "HydraFacial",
       "Chemical Peels & Pigmentation",
       "Acne & Scar Remodeling",
     ],

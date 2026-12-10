@@ -10,12 +10,14 @@ import { PageHero } from "@/components/ui/PageHero";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Online Consultation | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Online Consultation",
   description:
-    "Book an online video consultation with Dr. Alfia for personalised constitutional homoeopathy, skin & hair guidance, and women's wellness care.",
-};
+    "Book an online video consultation with Dr. Alfia N for personalised constitutional homoeopathy, skin & hair guidance, and women's wellness care.",
+  path: "/online-consultation",
+});
 
 const STEPS = [
   {

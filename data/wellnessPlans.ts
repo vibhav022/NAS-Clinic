@@ -24,7 +24,7 @@ export const GROUP_YOGA_PLANS: WellnessPlan[] = [
     sessions: "36 Live Group Sessions",
     summary:
       "Structured 3-month integrative care for women beginning their thyroid wellness journey.",
-    regularPrice: "₹15,000",
+    regularPrice: "₹10,999",
     launchPrice: "₹10,999",
     highlights: [
       "3 live group yoga sessions per week (12/month)",
@@ -41,7 +41,7 @@ export const GROUP_YOGA_PLANS: WellnessPlan[] = [
     sessions: "72 Live Group Sessions",
     summary:
       "Extended 6-month guided care for sustained routine building and long-term thyroid wellness.",
-    regularPrice: "₹22,000",
+    regularPrice: "₹19,999",
     launchPrice: "₹19,999",
     highlights: [
       "3 live group yoga sessions per week (12/month)",
@@ -61,7 +61,7 @@ export const PRIVATE_YOGA_PLANS: WellnessPlan[] = [
     sessions: "12 Private One-to-One Sessions",
     summary:
       "Dedicated 1-month personalised track with private one-to-one guided yoga sessions.",
-    regularPrice: "₹15,000",
+    regularPrice: "₹11,999",
     launchPrice: "₹11,999",
     highlights: [
       "12 private one-to-one online yoga sessions",
@@ -78,7 +78,7 @@ export const PRIVATE_YOGA_PLANS: WellnessPlan[] = [
     sessions: "36 Private One-to-One Sessions",
     summary:
       "Comprehensive 3-month one-to-one wellness programme with fully individualised yoga pacing.",
-    regularPrice: "₹39,999",
+    regularPrice: "₹34,499",
     launchPrice: "₹34,499",
     highlights: [
       "36 private one-to-one online yoga sessions",

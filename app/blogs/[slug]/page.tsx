@@ -6,6 +6,7 @@ import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { TextLink } from "@/components/ui/TextLink";
 import { BLOG_POSTS, getBlogBySlug } from "@/data/blogs";
+import { buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -21,10 +22,12 @@ export async function generateMetadata({
   if (!post) {
     return { title: "Article Not Found | NAS Clinic" };
   }
-  return {
-    title: `${post.title} | NAS Clinic Journal`,
+  return buildPageMetadata({
+    title: `${post.title} — NAS Clinic Journal`,
     description: post.excerpt,
-  };
+    path: `/blogs/${post.slug}`,
+    type: "article",
+  });
 }
 
 export default async function BlogDetailPage({

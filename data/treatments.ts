@@ -1,4 +1,4 @@
-﻿import type { TreatmentCardData } from "@/types";
+import type { TreatmentCardData } from "@/types";
 
 export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
   fullDescription: string;
@@ -85,7 +85,7 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
     fullDescription:
       "NAS Clinic's aesthetic suite combines evidence-based clinical skin & aesthetics with the warmth of personalised care. Every procedure begins with a thorough dermoscopic skin analysis by Dr. Alfia â€” ensuring the protocol chosen precisely matches your skin's condition, barrier tolerance, and aesthetic goals.",
     highlights: [
-      "HydraFacial MD Protocol",
+      "HydraFacial",
       "Chemical Peels & Pigmentation",
       "Acne & Scar Remodeling",
     ],

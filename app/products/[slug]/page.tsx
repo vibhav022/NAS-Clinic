@@ -1,14 +1,21 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
-import { getProductBySlug, PRODUCTS_DATA } from "@/data/products";
+import { PRODUCTS_DATA } from "@/data/products";
+import { buildPageMetadata } from "@/lib/seo";
+import { formatRupees, getPublishedProductBySlug } from "@/lib/server/catalog";
+
+export const instant = false;
 
 export function generateStaticParams() {
   return PRODUCTS_DATA.map((product) => ({ slug: product.slug }));
@@ -20,23 +27,34 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) {
-    return { title: "Product Not Found | AL Beauty" };
-  }
-  return {
-    title: `${product.name} | AL Beauty — NAS Clinic`,
-    description: product.description,
-  };
+  const staticMatch = PRODUCTS_DATA.find((p) => p.slug === slug);
+  const displayName =
+    staticMatch?.name ??
+    slug
+      .split("-")
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ");
+
+  return buildPageMetadata({
+    title: `${displayName || "Product"} — AL Beauty`,
+    description:
+      staticMatch?.description ??
+      "Explore AL Beauty skincare and hair care formulations at NAS Clinic, Coimbatore.",
+    path: `/products/${slug}`,
+    image: staticMatch?.imageSrc || "/images/products/al-beauty-banner.jpg",
+    imageAlt: staticMatch?.imageAlt || displayName || "AL Beauty Product",
+  });
 }
 
-export default async function ProductDetailPage({
+async function ProductDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await connection();
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getPublishedProductBySlug(slug);
 
   if (!product) {
     notFound();
@@ -59,12 +77,13 @@ export default async function ProductDetailPage({
             {/* Product Image */}
             <div className="space-y-4 lg:col-span-5">
               <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-gradient-to-br from-[var(--color-warm-beige)] to-[var(--color-clinical-blue)]/25">
-                {product.imageSrc ? (
+                {product.imageUrl ? (
                   <Image
-                    src={product.imageSrc}
-                    alt={product.imageAlt ?? product.name}
+                    src={product.imageUrl}
+                    alt={product.imageAlt || product.name}
                     fill
                     priority
+                    unoptimized={product.imageUrl.startsWith("/api/")}
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     className="object-contain p-4"
                   />
@@ -80,11 +99,11 @@ export default async function ProductDetailPage({
                 </span>
               </div>
 
-              {product.secondaryImageSrc ? (
+              {product.secondaryImageUrl ? (
                 <div className="overflow-hidden rounded-2xl border border-[#A38256]/25 bg-[var(--color-surface-ivory)] p-3">
                   <Image
-                    src={product.secondaryImageSrc}
-                    alt={product.secondaryImageAlt ?? product.name}
+                    src={product.secondaryImageUrl}
+                    alt={product.secondaryImageAlt || product.name}
                     width={724}
                     height={905}
                     className="h-auto w-full rounded-xl object-contain"
@@ -98,41 +117,50 @@ export default async function ProductDetailPage({
               <SectionLabel className="mb-3">
                 AL Beauty · {product.category}
               </SectionLabel>
-              <EditorialHeading as="h1" className="mb-5">
+              <EditorialHeading as="h1" className="mb-3">
                 {product.name}
               </EditorialHeading>
+              {product.priceAmount !== null && (
+                <p className="mb-4 font-[family-name:var(--font-playfair)] text-[26px] font-semibold text-[var(--color-teal-dark)]">
+                  {formatRupees(product.priceAmount)}
+                </p>
+              )}
               <p className="mb-8 text-[17px] leading-relaxed text-[var(--color-muted)]">
-                {product.description}
+                {product.fullDescription || product.description}
               </p>
 
-              <div className="mb-8 rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)] p-6">
-                <h2 className="mb-3 font-[family-name:var(--font-manrope)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-teal-dark)]">
-                  Key Focus
-                </h2>
-                <ul className="space-y-2.5">
-                  {product.keyFocus.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-[15px] text-[var(--color-charcoal)]"
-                    >
-                      <CheckCircle2
-                        aria-hidden="true"
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-teal)]"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {product.keyFocus.length > 0 && (
+                <div className="mb-8 rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)] p-6">
+                  <h2 className="mb-3 font-[family-name:var(--font-manrope)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-teal-dark)]">
+                    Key Focus
+                  </h2>
+                  <ul className="space-y-2.5">
+                    {product.keyFocus.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-[15px] text-[var(--color-charcoal)]"
+                      >
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-teal)]"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-              <div className="mb-8">
-                <h2 className="mb-2 font-[family-name:var(--font-manrope)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-navy)]">
-                  Suggested Usage
-                </h2>
-                <p className="text-[15px] leading-relaxed text-[var(--color-muted)]">
-                  {product.usage}
-                </p>
-              </div>
+              {product.usage && (
+                <div className="mb-8">
+                  <h2 className="mb-2 font-[family-name:var(--font-manrope)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-navy)]">
+                    Suggested Usage
+                  </h2>
+                  <p className="text-[15px] leading-relaxed text-[var(--color-muted)]">
+                    {product.usage}
+                  </p>
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-4">
                 <PrimaryButton
@@ -156,5 +184,25 @@ export default async function ProductDetailPage({
         </Container>
       </section>
     </>
+  );
+}
+
+export default function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <section className="w-full bg-white py-24">
+          <Container>
+            <LoadingState label="Loading product details..." />
+          </Container>
+        </section>
+      }
+    >
+      <ProductDetailContent params={params} />
+    </Suspense>
   );
 }

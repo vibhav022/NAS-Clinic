@@ -10,12 +10,16 @@ import { PageHero } from "@/components/ui/PageHero";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Us | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "About Us",
   description:
-    "Discover the philosophy behind NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore â€” where classical homoeopathy meets modern clinical aesthetics.",
-};
+    "Discover the philosophy behind NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore — where classical homoeopathy meets modern clinical aesthetics.",
+  path: "/about",
+  image: "/images/clinic-building.jpg",
+  imageAlt: "NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore",
+});
 
 const STATS = [
   { value: "100%", label: "Individualised Diagnosis" },

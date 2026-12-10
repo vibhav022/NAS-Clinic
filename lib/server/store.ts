@@ -32,6 +32,60 @@ export const ENQUIRY_SOURCES = [
 export type EnquirySource = (typeof ENQUIRY_SOURCES)[number];
 
 export type ClinicStatusMode = "follow_hours" | "force_open" | "force_closed";
+export type ServiceDestination = "skin-aesthetics" | "hair-care" | "wellness";
+export type ServiceEntryType = "service" | "info";
+export type ServicePriceType = "none" | "fixed" | "starts_from";
+export type PublishStatus = "draft" | "published";
+export type ProductCollection = "lip-care" | "hair-scalp-care" | "skincare";
+
+export interface StoredServiceInfoItem {
+  _id: string;
+  entryType: ServiceEntryType;
+  title: string;
+  shortDescription: string;
+  fullDetails: string;
+  destination: ServiceDestination;
+  imageUrl: string;
+  imageFilename: string;
+  imageAlt: string;
+  priceType: ServicePriceType;
+  priceAmount: number | null;
+  order: number;
+  status: PublishStatus;
+  slug?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StoredProductItem {
+  _id: string;
+  slug: string;
+  name: string;
+  category: string;
+  collection: ProductCollection;
+  badge: string;
+  sizeLabel: string;
+  description: string;
+  fullDescription: string;
+  usage: string;
+  keyFocus: string[];
+  priceAmount: number | null;
+  imageUrl: string;
+  imageFilename: string;
+  imageAlt: string;
+  secondaryImageUrl?: string;
+  secondaryImageAlt?: string;
+  featuredOnHome: boolean;
+  order: number;
+  status: PublishStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CatalogSeedState {
+  servicesV1: boolean;
+  productsV1: boolean;
+}
 
 export interface StoredAdmin {
   _id: string;
@@ -100,6 +154,9 @@ export interface ClinicDatabase {
   appointments: StoredAppointment[];
   enquiries: StoredEnquiry[];
   gallery: StoredGalleryItem[];
+  servicesAndInfo: StoredServiceInfoItem[];
+  products: StoredProductItem[];
+  catalogSeeded: CatalogSeedState;
   clinicSettings: StoredClinicSettings;
 }
 
@@ -123,6 +180,12 @@ const DEFAULT_DB: ClinicDatabase = {
   appointments: [],
   enquiries: [],
   gallery: [],
+  servicesAndInfo: [],
+  products: [],
+  catalogSeeded: {
+    servicesV1: false,
+    productsV1: false,
+  },
   clinicSettings: {
     mode: "follow_hours",
     hoursConfirmed: false,
@@ -152,6 +215,14 @@ export async function readDatabase(): Promise<ClinicDatabase> {
         : [],
       enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : [],
       gallery: Array.isArray(parsed.gallery) ? parsed.gallery : [],
+      servicesAndInfo: Array.isArray(parsed.servicesAndInfo)
+        ? parsed.servicesAndInfo
+        : [],
+      products: Array.isArray(parsed.products) ? parsed.products : [],
+      catalogSeeded: {
+        ...DEFAULT_DB.catalogSeeded,
+        ...(parsed.catalogSeeded ?? {}),
+      },
       clinicSettings: {
         ...DEFAULT_DB.clinicSettings,
         ...(parsed.clinicSettings ?? {}),

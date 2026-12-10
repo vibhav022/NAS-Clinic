@@ -1,28 +1,36 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import { CheckCircle2 } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
+import { LoadingState } from "@/components/ui/LoadingState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { TextLink } from "@/components/ui/TextLink";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
-import { PRODUCTS_DATA, type ProductEntry } from "@/data/products";
+import { formatRupees, getPublishedProducts } from "@/lib/server/catalog";
+import { buildPageMetadata } from "@/lib/seo";
+import type { StoredProductItem } from "@/lib/server/store";
 
-export const metadata: Metadata = {
-  title: "AL Beauty | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "AL Beauty Skincare & Hair Care Collection",
   description:
-    "Explore AL Beauty — Rose Lip Balm SPF 20, Honey Lip Balm, Anti-Dandruff Shampoo 200 ml, Pre-Wash Anti-Dandruff Scalp Oil 200 ml, and clinical skincare.",
-};
+    "Explore AL Beauty by NAS Clinic in Coimbatore — Rose Lip Balm SPF 20, Honey Lip Balm, Anti-Dandruff Shampoo 200 ml, Pre-Wash Scalp Oil 200 ml, and clinical skincare.",
+  path: "/products",
+  image: "/images/products/al-beauty-banner.jpg",
+  imageAlt: "AL Beauty Skincare Collection at NAS Clinic",
+});
 
 function ProductEditorialCard({
   product,
   index,
 }: {
-  product: ProductEntry;
+  product: StoredProductItem;
   index: number;
 }) {
   const whatsappUrl = CLINIC_CONFIG.getWhatsAppUrl(
@@ -34,11 +42,12 @@ function ProductEditorialCard({
       <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#A38256]/25 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#A38256]/55 hover:shadow-[0_14px_34px_rgba(8,38,66,0.08)]">
         {/* Product Image — keep full packaging visible */}
         <div className="relative h-52 w-full overflow-hidden border-b border-[#A38256]/15 bg-[var(--color-surface-ivory)] sm:h-56">
-          {product.imageSrc ? (
+          {product.imageUrl ? (
             <Image
-              src={product.imageSrc}
-              alt={product.imageAlt ?? product.name}
+              src={product.imageUrl}
+              alt={product.imageAlt || product.name}
               fill
+              unoptimized={product.imageUrl.startsWith("/api/")}
               sizes="(max-width: 768px) 100vw, 400px"
               className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03]"
             />
@@ -61,27 +70,36 @@ function ProductEditorialCard({
                 {product.sizeLabel}
               </p>
             ) : null}
-            <h3 className="mb-1.5 font-[family-name:var(--font-playfair)] text-[19px] font-medium leading-snug text-[var(--color-navy-deep)]">
-              {product.name}
-            </h3>
+            <div className="mb-1.5 flex items-baseline justify-between gap-3">
+              <h3 className="font-[family-name:var(--font-playfair)] text-[19px] font-medium leading-snug text-[var(--color-navy-deep)]">
+                {product.name}
+              </h3>
+              {product.priceAmount !== null && (
+                <span className="shrink-0 font-[family-name:var(--font-manrope)] text-[15px] font-bold text-[var(--color-teal-dark)]">
+                  {formatRupees(product.priceAmount)}
+                </span>
+              )}
+            </div>
             <p className="mb-3.5 text-[13.5px] leading-relaxed text-[var(--color-muted)]">
               {product.description}
             </p>
 
-            <ul className="mb-4 space-y-1">
-              {product.keyFocus.map((point) => (
-                <li
-                  key={point}
-                  className="flex items-start gap-2 text-[12.5px] text-[var(--color-charcoal)]"
-                >
-                  <CheckCircle2
-                    aria-hidden="true"
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A38256]"
-                  />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
+            {product.keyFocus.length > 0 && (
+              <ul className="mb-4 space-y-1">
+                {product.keyFocus.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-2 text-[12.5px] text-[var(--color-charcoal)]"
+                  >
+                    <CheckCircle2
+                      aria-hidden="true"
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#A38256]"
+                    />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="flex flex-col gap-3 border-t border-[var(--color-border-hairline)] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -99,7 +117,7 @@ function ProductEditorialCard({
               <span>Enquire on WhatsApp</span>
             </a>
 
-            <TextLink href={product.href} showArrow={false}>
+            <TextLink href={`/products/${product.slug}`} showArrow={false}>
               Details →
             </TextLink>
           </div>
@@ -109,16 +127,14 @@ function ProductEditorialCard({
   );
 }
 
-export default function ProductsPage() {
-  const lipCareProducts = PRODUCTS_DATA.filter(
-    (p) => p.collection === "lip-care"
-  );
-  const hairScalpProducts = PRODUCTS_DATA.filter(
+async function ProductsCollectionContent() {
+  await connection();
+  const products = await getPublishedProducts();
+  const lipCareProducts = products.filter((p) => p.collection === "lip-care");
+  const hairScalpProducts = products.filter(
     (p) => p.collection === "hair-scalp-care"
   );
-  const skincareProducts = PRODUCTS_DATA.filter(
-    (p) => p.collection === "skincare"
-  );
+  const skincareProducts = products.filter((p) => p.collection === "skincare");
 
   const duoWhatsappUrl = CLINIC_CONFIG.getWhatsAppUrl(
     "Hello NAS Clinic, I would like to enquire about the Hair Care Duo (Pre-Wash Anti-Dandruff Scalp Oil + Anti-Dandruff Shampoo) from AL Beauty."
@@ -188,7 +204,7 @@ export default function ProductsPage() {
           <div className="grid max-w-[816px] grid-cols-1 gap-5 md:grid-cols-2">
             {lipCareProducts.map((product, index) => (
               <ProductEditorialCard
-                key={product.slug}
+                key={product._id}
                 product={product}
                 index={index}
               />
@@ -339,7 +355,7 @@ export default function ProductsPage() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {skincareProducts.map((product, index) => (
               <ProductEditorialCard
-                key={product.slug}
+                key={product._id}
                 product={product}
                 index={index}
               />
@@ -348,5 +364,21 @@ export default function ProductsPage() {
         </Container>
       </section>
     </>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <section className="w-full bg-[var(--color-surface-ivory)] py-24">
+          <Container>
+            <LoadingState label="Loading AL Beauty collection..." />
+          </Container>
+        </section>
+      }
+    >
+      <ProductsCollectionContent />
+    </Suspense>
   );
 }

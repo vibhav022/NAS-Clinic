@@ -7,6 +7,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileText,
   Image as ImageIcon,
   LayoutDashboard,
   LogOut,
@@ -14,9 +15,12 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShoppingBag,
 } from "lucide-react";
 import { ClinicStatusTab } from "@/components/admin/ClinicStatusTab";
 import { GalleryManagerTab } from "@/components/admin/GalleryManagerTab";
+import { ProductsManagerTab } from "@/components/admin/ProductsManagerTab";
+import { ServicesInfoManagerTab } from "@/components/admin/ServicesInfoManagerTab";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -30,18 +34,23 @@ import {
   fetchAdminDashboard,
   fetchAdminEnquiries,
   fetchAdminGallery,
+  fetchAdminProducts,
+  fetchAdminServices,
   fetchCurrentAdmin,
   updateAdminAppointmentStatus,
   updateAdminEnquiryStatus,
   type AdminAppointmentRecord,
   type AdminDashboardStats,
   type AdminEnquiryRecord,
+  type AdminProductRecord,
+  type AdminServiceInfoRecord,
   type AdminUser,
   type AppointmentStatus,
   type ClinicStatusData,
   type EnquirySource,
   type EnquiryStatus,
   type GalleryItemRecord,
+  type ServiceDestinationMeta,
 } from "@/services";
 
 type DashboardTab =
@@ -49,6 +58,8 @@ type DashboardTab =
   | "appointments"
   | "enquiries"
   | "gallery"
+  | "services"
+  | "products"
   | "clinic-status";
 
 const APPOINTMENT_STATUS_OPTIONS: AppointmentStatus[] = [
@@ -105,6 +116,12 @@ export function AdminDashboard() {
   });
 
   const [galleryItems, setGalleryItems] = useState<GalleryItemRecord[]>([]);
+  const [serviceItems, setServiceItems] = useState<AdminServiceInfoRecord[]>([]);
+  const [serviceDestinations, setServiceDestinations] = useState<
+    ServiceDestinationMeta[]
+  >([]);
+  const [productItems, setProductItems] = useState<AdminProductRecord[]>([]);
+  const [productCategories, setProductCategories] = useState<string[]>([]);
   const [clinicStatus, setClinicStatus] = useState<ClinicStatusData | null>(null);
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
@@ -141,25 +158,28 @@ export function AdminDashboard() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [dashRes, apptRes, enqRes, galRes, statusRes] = await Promise.all([
-        fetchAdminDashboard(),
-        fetchAdminAppointments({
-          status: appointmentStatus,
-          mode: appointmentMode,
-          search: appointmentSearch,
-          page: appointmentPage,
-          limit: PAGE_SIZE,
-        }),
-        fetchAdminEnquiries({
-          status: enquiryStatus,
-          source: enquirySource,
-          search: enquirySearch,
-          page: enquiryPage,
-          limit: PAGE_SIZE,
-        }),
-        fetchAdminGallery(),
-        fetchAdminClinicStatus(),
-      ]);
+      const [dashRes, apptRes, enqRes, galRes, statusRes, svcRes, prodRes] =
+        await Promise.all([
+          fetchAdminDashboard(),
+          fetchAdminAppointments({
+            status: appointmentStatus,
+            mode: appointmentMode,
+            search: appointmentSearch,
+            page: appointmentPage,
+            limit: PAGE_SIZE,
+          }),
+          fetchAdminEnquiries({
+            status: enquiryStatus,
+            source: enquirySource,
+            search: enquirySearch,
+            page: enquiryPage,
+            limit: PAGE_SIZE,
+          }),
+          fetchAdminGallery(),
+          fetchAdminClinicStatus(),
+          fetchAdminServices(),
+          fetchAdminProducts(),
+        ]);
 
       setError(null);
       setStats(dashRes.data);
@@ -176,6 +196,10 @@ export function AdminDashboard() {
         totalPages: enqRes.data.pagination.totalPages,
       });
       setGalleryItems(galRes.data.items);
+      setServiceItems(svcRes.data.items);
+      setServiceDestinations(svcRes.data.destinations);
+      setProductItems(prodRes.data.items);
+      setProductCategories(prodRes.data.categories);
       setClinicStatus(statusRes.data);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -341,6 +365,8 @@ export function AdminDashboard() {
       { id: "appointments", label: "Appointments", icon: Calendar },
       { id: "enquiries", label: "Enquiries", icon: MessageSquare },
       { id: "gallery", label: "Gallery", icon: ImageIcon },
+      { id: "services", label: "Services & Info", icon: FileText },
+      { id: "products", label: "Products", icon: ShoppingBag },
       { id: "clinic-status", label: "Clinic Status", icon: Clock },
     ];
 
@@ -1038,6 +1064,26 @@ export function AdminDashboard() {
         {activeTab === "gallery" && (
           <GalleryManagerTab
             items={galleryItems}
+            onRefresh={loadAll}
+            onUnauthorized={handleUnauthorized}
+          />
+        )}
+
+        {/* SERVICES & INFO TAB */}
+        {activeTab === "services" && (
+          <ServicesInfoManagerTab
+            items={serviceItems}
+            destinations={serviceDestinations}
+            onRefresh={loadAll}
+            onUnauthorized={handleUnauthorized}
+          />
+        )}
+
+        {/* PRODUCTS TAB */}
+        {activeTab === "products" && (
+          <ProductsManagerTab
+            items={productItems}
+            categories={productCategories}
             onRefresh={loadAll}
             onUnauthorized={handleUnauthorized}
           />

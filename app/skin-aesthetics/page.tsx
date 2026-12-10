@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import {
   Calendar,
   CheckCircle2,
@@ -10,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import { DynamicInfoGrid } from "@/components/sections/DynamicInfoGrid";
 import { ExpandablePoster } from "@/components/sections/ExpandablePoster";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -19,12 +22,20 @@ import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { TREATMENTS_DATA } from "@/data/treatments";
+import {
+  formatServicePrice,
+  getPublishedServicesByDestination,
+} from "@/lib/server/catalog";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Skin & Aesthetic Treatments | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Skin & Aesthetic Treatments in Coimbatore",
   description:
-    "Clinical skin & aesthetics at NAS Clinic — HydraFacial packages, acne care, pigmentation and melasma care, chemical peels, skin rejuvenation, skin hydration, BB Bridal Glow Facial, and PMU services.",
-};
+    "Clinical skin & aesthetics at NAS Clinic, R.S. Puram, Coimbatore — HydraFacial packages, acne care, pigmentation and melasma care, chemical peels, BB Bridal Glow Facial, and PMU services.",
+  path: "/skin-aesthetics",
+  image: "/images/services/aesthetics.jpg",
+  imageAlt: "HydraFacial and clinical skin treatments at NAS Clinic Coimbatore",
+});
 
 const BOOK_SKIN_HREF = "/book-appointment?service=skin-aesthetics";
 const MOBILE_CONTAINER_CLASS = "max-sm:px-4 sm:max-lg:px-5";
@@ -53,46 +64,127 @@ const HYDRAFACIAL_PACKAGES = [
   { name: "Premium package", price: "₹2,500" },
 ];
 
-const CHEMICAL_PEEL_FEATURE = {
-  name: "Chemical peels",
-  priceLabel: "Starts from ₹999",
-  description:
-    "Controlled clinical exfoliation tailored to your skin type to refine texture, dullness, and superficial marks.",
-};
+function resolveServiceIcon(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes("acne")) return ShieldCheck;
+  if (lower.includes("pigmentation") || lower.includes("melasma")) return Layers;
+  if (lower.includes("hydration")) return Droplets;
+  if (lower.includes("bridal") || lower.includes("glow")) return Flower2;
+  return Sparkles;
+}
 
-const SKIN_SERVICE_ROWS = [
-  {
-    name: "Acne care",
-    description:
-      "Targeted clinical protocols to calm active breakouts, unclog congested pores, and support clearer skin.",
-    Icon: ShieldCheck,
-  },
-  {
-    name: "Pigmentation and melasma care",
-    description:
-      "Doctor-guided care addressing uneven skin tone, sun-induced dark patches, and stubborn melasma.",
-    Icon: Layers,
-  },
-  {
-    name: "Skin rejuvenation",
-    description:
-      "Restorative aesthetic care designed to refresh tired, uneven skin and improve overall radiance.",
-    Icon: Sparkles,
-  },
-  {
-    name: "Skin hydration",
-    description:
-      "Barrier-supportive hydration protocols that replenish moisture for soft, supple, comfortable skin.",
-    Icon: Droplets,
-  },
-  {
-    name: "BB Bridal Glow Facial",
-    priceLabel: "₹2,500",
-    description:
-      "Illuminating pre-event facial designed for smooth, radiant-looking skin ahead of special occasions.",
-    Icon: Flower2,
-  },
-];
+async function SkinServicesDynamicContent() {
+  await connection();
+  const items = await getPublishedServicesByDestination("skin-aesthetics");
+  const serviceItems = items.filter((i) => i.entryType === "service");
+  const infoItems = items.filter((i) => i.entryType === "info");
+
+  const chemicalPeelItem = serviceItems.find(
+    (i) => i._id === "seed-skin-chemical-peels" || i.slug === "chemical-peels"
+  );
+  const serviceRows = serviceItems.filter((i) => i._id !== chemicalPeelItem?._id);
+  const peelPrice = chemicalPeelItem
+    ? formatServicePrice(chemicalPeelItem.priceType, chemicalPeelItem.priceAmount)
+    : null;
+
+  return (
+    <>
+      <div
+        className={
+          chemicalPeelItem
+            ? "grid grid-cols-1 gap-6 lg:grid-cols-[44fr_56fr] lg:items-stretch"
+            : "grid grid-cols-1 gap-6"
+        }
+      >
+        {chemicalPeelItem && (
+          <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[#E3EAE1] shadow-sm">
+            <div className="w-full overflow-hidden bg-white">
+              <Image
+                src={
+                  chemicalPeelItem.imageUrl ||
+                  "/images/skin/chemical-peels-card.jpg"
+                }
+                alt={
+                  chemicalPeelItem.imageAlt ||
+                  "Illustration of a brush-applied chemical peel, with skin assessment, peel selection, and aftercare guidance."
+                }
+                width={1024}
+                height={682}
+                unoptimized={chemicalPeelItem.imageUrl.startsWith("/api/")}
+                sizes="(max-width: 1024px) 100vw, 44vw"
+                className="block h-auto w-full"
+              />
+            </div>
+
+            <div className="flex flex-1 flex-col justify-center p-5 sm:p-6">
+              <h3 className="font-[family-name:var(--font-playfair)] text-[22px] font-medium leading-snug text-[var(--color-navy-deep)] sm:text-[24px]">
+                {chemicalPeelItem.title}
+              </h3>
+              {peelPrice && (
+                <p className="mt-1 font-[family-name:var(--font-manrope)] text-[15px] font-bold text-[var(--color-teal-dark)]">
+                  {peelPrice}
+                </p>
+              )}
+              <div className="mt-1.5">
+                <ExpandablePoster
+                  src="/images/skin/chemical-peels-guide.jpg"
+                  alt="Chemical Peel for Acne — Who Can Take It? Educational guide from NAS Clinic"
+                  width={724}
+                  height={1024}
+                  trigger="What to expect from a chemical peel"
+                  triggerClassName="inline-flex cursor-pointer items-center font-[family-name:var(--font-manrope)] text-[13px] font-semibold text-[var(--color-teal-dark)] underline decoration-[var(--color-teal)]/50 underline-offset-4 transition-colors hover:text-[var(--color-navy-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-teal)]"
+                />
+              </div>
+              <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-charcoal)]/85">
+                {chemicalPeelItem.shortDescription}
+              </p>
+            </div>
+          </article>
+        )}
+
+        {serviceRows.length > 0 && (
+          <div className="flex flex-col justify-between divide-y divide-[var(--color-border-hairline)] rounded-2xl border border-[var(--color-border-hairline)] bg-white shadow-sm">
+            {serviceRows.map((service) => {
+              const Icon = resolveServiceIcon(service.title);
+              const priceLabel = formatServicePrice(
+                service.priceType,
+                service.priceAmount
+              );
+              return (
+                <div
+                  key={service._id}
+                  className="flex items-start gap-3.5 px-4 py-3.5 sm:px-5 sm:py-4"
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="mt-1 h-4 w-4 shrink-0 text-[var(--color-teal)]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      <h3 className="font-[family-name:var(--font-playfair)] text-[18px] font-medium leading-snug text-[var(--color-navy-deep)] sm:text-[19px]">
+                        {service.title}
+                      </h3>
+                      {priceLabel ? (
+                        <span className="shrink-0 font-[family-name:var(--font-manrope)] text-[14.5px] font-bold text-[var(--color-teal-dark)]">
+                          {priceLabel}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--color-muted)]">
+                      {service.shortDescription}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <DynamicInfoGrid items={infoItems} />
+    </>
+  );
+}
 
 export default function SkinAestheticsPage() {
   const treatment = TREATMENTS_DATA["skin-aesthetics"];
@@ -260,76 +352,13 @@ export default function SkinAestheticsPage() {
             </EditorialHeading>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[44fr_56fr] lg:items-stretch">
-            {/* Left — Featured Chemical Peels Card */}
-            <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[#E3EAE1] shadow-sm">
-              <div className="w-full overflow-hidden bg-white">
-                <Image
-                  src="/images/skin/chemical-peels-card.jpg"
-                  alt="Illustration of a brush-applied chemical peel, with skin assessment, peel selection, and aftercare guidance."
-                  width={1024}
-                  height={682}
-                  sizes="(max-width: 1024px) 100vw, 44vw"
-                  className="block h-auto w-full"
-                />
-              </div>
-
-              <div className="flex flex-1 flex-col justify-center p-5 sm:p-6">
-                <h3 className="font-[family-name:var(--font-playfair)] text-[22px] font-medium leading-snug text-[var(--color-navy-deep)] sm:text-[24px]">
-                  {CHEMICAL_PEEL_FEATURE.name}
-                </h3>
-                <p className="mt-1 font-[family-name:var(--font-manrope)] text-[15px] font-bold text-[var(--color-teal-dark)]">
-                  {CHEMICAL_PEEL_FEATURE.priceLabel}
-                </p>
-                <div className="mt-1.5">
-                  <ExpandablePoster
-                    src="/images/skin/chemical-peels-guide.jpg"
-                    alt="Chemical Peel for Acne — Who Can Take It? Educational guide from NAS Clinic"
-                    width={724}
-                    height={1024}
-                    trigger="What to expect from a chemical peel"
-                    triggerClassName="inline-flex cursor-pointer items-center font-[family-name:var(--font-manrope)] text-[13px] font-semibold text-[var(--color-teal-dark)] underline decoration-[var(--color-teal)]/50 underline-offset-4 transition-colors hover:text-[var(--color-navy-deep)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-teal)]"
-                  />
-                </div>
-                <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-charcoal)]/85">
-                  {CHEMICAL_PEEL_FEATURE.description}
-                </p>
-              </div>
-            </article>
-
-            {/* Right — Five Skin Services in One White Panel */}
-            <div className="flex flex-col justify-between divide-y divide-[var(--color-border-hairline)] rounded-2xl border border-[var(--color-border-hairline)] bg-white shadow-sm">
-              {SKIN_SERVICE_ROWS.map((service) => {
-                const Icon = service.Icon;
-                return (
-                  <div
-                    key={service.name}
-                    className="flex items-start gap-3.5 px-4 py-3.5 sm:px-5 sm:py-4"
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className="mt-1 h-4 w-4 shrink-0 text-[var(--color-teal)]"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                        <h3 className="font-[family-name:var(--font-playfair)] text-[18px] font-medium leading-snug text-[var(--color-navy-deep)] sm:text-[19px]">
-                          {service.name}
-                        </h3>
-                        {service.priceLabel ? (
-                          <span className="shrink-0 font-[family-name:var(--font-manrope)] text-[14.5px] font-bold text-[var(--color-teal-dark)]">
-                            {service.priceLabel}
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--color-muted)]">
-                        {service.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <Suspense
+            fallback={
+              <div className="h-64 animate-pulse rounded-2xl border border-[var(--color-border-hairline)] bg-white" />
+            }
+          >
+            <SkinServicesDynamicContent />
+          </Suspense>
 
         </Container>
       </section>

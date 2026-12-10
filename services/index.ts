@@ -413,3 +413,141 @@ export function fetchPublicClinicStatus() {
     { cache: "no-store" }
   );
 }
+
+export type ServiceDestination = "skin-aesthetics" | "hair-care" | "wellness";
+export type ServiceEntryType = "service" | "info";
+export type ServicePriceType = "none" | "fixed" | "starts_from";
+export type PublishStatus = "draft" | "published";
+export type ProductCollection = "lip-care" | "hair-scalp-care" | "skincare";
+
+export interface ServiceDestinationMeta {
+  value: ServiceDestination;
+  label: string;
+  route: string;
+  sectionDescription: string;
+}
+
+export interface AdminServiceInfoRecord {
+  _id: string;
+  entryType: ServiceEntryType;
+  title: string;
+  shortDescription: string;
+  fullDetails: string;
+  destination: ServiceDestination;
+  imageUrl: string;
+  imageFilename: string;
+  imageAlt: string;
+  priceType: ServicePriceType;
+  priceAmount: number | null;
+  order: number;
+  status: PublishStatus;
+  slug?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminProductRecord {
+  _id: string;
+  slug: string;
+  name: string;
+  category: string;
+  collection: ProductCollection;
+  badge: string;
+  sizeLabel: string;
+  description: string;
+  fullDescription: string;
+  usage: string;
+  keyFocus: string[];
+  priceAmount: number | null;
+  imageUrl: string;
+  imageFilename: string;
+  imageAlt: string;
+  secondaryImageUrl?: string;
+  secondaryImageAlt?: string;
+  featuredOnHome: boolean;
+  order: number;
+  status: PublishStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function fetchAdminServices() {
+  return requestJson<{
+    success: true;
+    data: {
+      items: AdminServiceInfoRecord[];
+      destinations: ServiceDestinationMeta[];
+    };
+  }>("/admin/services", { cache: "no-store" });
+}
+
+export function createAdminService(formData: FormData) {
+  return requestJson<{ success: true; data: AdminServiceInfoRecord }>(
+    "/admin/services",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export function updateAdminService(
+  id: string,
+  payload: FormData | { status?: PublishStatus; order?: number }
+) {
+  return requestJson<{ success: true; data: AdminServiceInfoRecord }>(
+    `/admin/services/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: payload instanceof FormData ? payload : JSON.stringify(payload),
+    }
+  );
+}
+
+export function deleteAdminService(id: string) {
+  return requestJson<{ success: true; data: { deleted: true; _id: string } }>(
+    `/admin/services/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  );
+}
+
+export function fetchAdminProducts() {
+  return requestJson<{
+    success: true;
+    data: { items: AdminProductRecord[]; categories: string[] };
+  }>("/admin/products", { cache: "no-store" });
+}
+
+export function createAdminProduct(formData: FormData) {
+  return requestJson<{ success: true; data: AdminProductRecord }>(
+    "/admin/products",
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+}
+
+export function updateAdminProduct(
+  id: string,
+  payload: FormData | { status?: PublishStatus; featuredOnHome?: boolean }
+) {
+  return requestJson<{ success: true; data: AdminProductRecord }>(
+    `/admin/products/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: payload instanceof FormData ? payload : JSON.stringify(payload),
+    }
+  );
+}
+
+export function deleteAdminProduct(id: string) {
+  return requestJson<{ success: true; data: { deleted: true; _id: string } }>(
+    `/admin/products/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  );
+}

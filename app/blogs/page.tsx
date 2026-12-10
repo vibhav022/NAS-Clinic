@@ -6,12 +6,14 @@ import { PageHero } from "@/components/ui/PageHero";
 import { TextLink } from "@/components/ui/TextLink";
 import { THEME_CONFIG } from "@/config/theme";
 import { BLOG_POSTS } from "@/data/blogs";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Clinical Journal & Blogs | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Clinical Journal & Blogs",
   description:
-    "Educational articles from NAS Clinic on classical homoeopathy, barrier-respecting skin aesthetics, and holistic hair & women's wellness.",
-};
+    "Educational articles from NAS Clinic, Coimbatore on classical homoeopathy, barrier-respecting skin aesthetics, and holistic hair & women's wellness.",
+  path: "/blogs",
+});
 
 export default function BlogsPage() {
   return (

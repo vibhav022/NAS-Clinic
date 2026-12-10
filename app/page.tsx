@@ -9,11 +9,22 @@ import { ServicesSection } from "@/components/sections/ServicesSection";
 import { WellnessSection } from "@/components/sections/WellnessSection";
 import type { Metadata } from "next";
 import { CLINIC_CONFIG } from "@/config/clinic";
+import { buildPageMetadata } from "@/lib/seo";
+
+const homeMeta = buildPageMetadata({
+  title: "NAS Clinic | Homoeopathy & Aesthetics in Coimbatore",
+  description:
+    "Discover personalised homoeopathy consultations, clinical skin & aesthetics, hair & scalp care, and holistic wellness at NAS Clinic — led by Dr. Alfia N in R.S. Puram, Coimbatore.",
+  path: "/",
+  image: "/images/dr-alfia-hero.png",
+  imageAlt: `${CLINIC_CONFIG.doctor.name} at ${CLINIC_CONFIG.brand.name}`,
+});
 
 export const metadata: Metadata = {
-  title: `${CLINIC_CONFIG.brand.name} | Homoeopathy & Aesthetic Clinic in ${CLINIC_CONFIG.location.shortAddress}`,
-  description:
-    "Discover personalised homoeopathy consultations, modern aesthetic treatments and holistic wellness care at NAS Clinic — led by Dr. Alfia in R.S. Puram, Coimbatore.",
+  ...homeMeta,
+  title: {
+    absolute: "NAS Clinic | Homoeopathy & Aesthetics in Coimbatore",
+  },
 };
 
 export default function HomePage() {
@@ -21,10 +32,10 @@ export default function HomePage() {
     <>
       <HeroSection />
       <ServicesSection />
-      <DoctorSection />
-      <AnniversarySection />
       <WellnessSection />
       <ProductsSection />
+      <DoctorSection />
+      <AnniversarySection />
       <FAQSection />
       <AppointmentCTA />
       <ContactSection />

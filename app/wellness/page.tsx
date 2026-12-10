@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowRight,
   Calendar,
@@ -14,6 +16,7 @@ import {
   Video,
 } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
+import { DynamicInfoGrid } from "@/components/sections/DynamicInfoGrid";
 import { ExpandablePoster } from "@/components/sections/ExpandablePoster";
 import { WellnessPlanComparison } from "@/components/sections/WellnessPlanComparison";
 import { Accordion } from "@/components/ui/Accordion";
@@ -25,12 +28,20 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
 import { WELLNESS_INSTAGRAM } from "@/data/wellnessPlans";
+import {
+  formatServicePrice,
+  getPublishedServicesByDestination,
+} from "@/lib/server/catalog";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Thyroid Wellness Programme | NAS Women's Wellness",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Thyroid & Women's Wellness Programme",
   description:
-    "Personalised consultations, nutrition guidance, live online yoga and regular follow-up with NAS Women's Wellness at NAS Clinic.",
-};
+    "Personalised consultations, nutrition guidance, live online yoga and regular follow-up with NAS Women's Wellness at NAS Clinic, Coimbatore.",
+  path: "/wellness",
+  image: "/images/wellness-program-360.webp",
+  imageAlt: "NAS Women's Wellness 360-degree programme",
+});
 
 const BOOKING_WELLNESS_HREF = "/book-appointment?service=wellness&mode=online";
 
@@ -114,6 +125,76 @@ const WELLNESS_FAQS = [
       "All consultations, diet check-ins, and yoga sessions are conducted online. Where homeopathic medicines are prescribed by the clinic, they are packed and couriered directly to your address with courier charges included.",
   },
 ];
+
+async function WellnessDynamicSection() {
+  await connection();
+  const items = await getPublishedServicesByDestination("wellness");
+  if (items.length === 0) return null;
+
+  const serviceItems = items.filter((i) => i.entryType === "service");
+  const infoItems = items.filter((i) => i.entryType === "info");
+
+  return (
+    <section className="w-full border-t border-[#6B182E]/10 bg-white py-12 sm:py-16">
+      <Container>
+        <div className="mb-7 max-w-2xl">
+          <SectionLabel className="mb-2 text-[#6B182E]">
+            Programme Highlights
+          </SectionLabel>
+          <EditorialHeading as="h2">
+            Additional Care &amp;{" "}
+            <span className="italic font-normal">Updates.</span>
+          </EditorialHeading>
+        </div>
+
+        {serviceItems.length > 0 && (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {serviceItems.map((item) => {
+              const priceLabel = formatServicePrice(
+                item.priceType,
+                item.priceAmount
+              );
+              return (
+                <article
+                  key={item._id}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-[#6B182E]/15 bg-[var(--color-surface-ivory)] shadow-sm"
+                >
+                  {item.imageUrl ? (
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#6B182E]/10 bg-white">
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.imageAlt || item.title}
+                        fill
+                        unoptimized={item.imageUrl.startsWith("/api/")}
+                        sizes="(max-width: 768px) 100vw, 400px"
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="p-5 sm:p-6">
+                    <h3 className="font-[family-name:var(--font-playfair)] text-[20px] font-medium text-[var(--color-navy-deep)]">
+                      {item.title}
+                    </h3>
+                    {priceLabel && (
+                      <p className="mt-1 font-[family-name:var(--font-manrope)] text-[14.5px] font-bold text-[#6B182E]">
+                        {priceLabel}
+                      </p>
+                    )}
+                    <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]">
+                      {item.shortDescription}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        <DynamicInfoGrid items={infoItems} accentColor="burgundy" />
+      </Container>
+    </section>
+  );
+}
 
 export default function WellnessPage() {
   const generalWhatsappUrl = CLINIC_CONFIG.getWhatsAppUrl(
@@ -312,6 +393,10 @@ export default function WellnessPage() {
           <WellnessPlanComparison />
         </Container>
       </section>
+
+      <Suspense fallback={null}>
+        <WellnessDynamicSection />
+      </Suspense>
 
       {/* 4. LIVE ONLINE YOGA */}
       <section className="w-full bg-white py-14 sm:py-20">

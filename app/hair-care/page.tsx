@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
 import { Calendar, CheckCircle2, Sparkles } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import { DynamicInfoGrid } from "@/components/sections/DynamicInfoGrid";
 import { Accordion } from "@/components/ui/Accordion";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
@@ -13,12 +16,20 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
 import { TREATMENTS_DATA } from "@/data/treatments";
+import {
+  formatServicePrice,
+  getPublishedServicesByDestination,
+} from "@/lib/server/catalog";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Hair & Scalp Care | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Hair & Scalp Care in Coimbatore",
   description:
-    "Doctor-guided scalp & hair regrowth solutions at NAS Clinic — OLT (Oxygen Laser Therapy), Hair Mesotherapy, High Frequency Scalp Comb, and constitutional homoeopathy.",
-};
+    "Doctor-guided scalp & hair regrowth solutions at NAS Clinic, Coimbatore — OLT (Oxygen Laser Therapy), Hair Mesotherapy, High Frequency Scalp Comb, and constitutional homoeopathy.",
+  path: "/hair-care",
+  image: "/images/services/hair-scalp.jpg",
+  imageAlt: "Hair and scalp care treatments at NAS Clinic Coimbatore",
+});
 
 const BOOK_SCALP_HREF = "/book-appointment?service=hair-care";
 
@@ -51,6 +62,77 @@ const HAIR_THERAPIES = [
       "Gentle thermal high-frequency stimulation that invigorates the scalp, supports dandruff control, and enhances nutrient absorption.",
   },
 ];
+
+async function HairServicesDynamicContent() {
+  await connection();
+  const items = await getPublishedServicesByDestination("hair-care");
+  const serviceItems = items.filter((i) => i.entryType === "service");
+  const infoItems = items.filter((i) => i.entryType === "info");
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {serviceItems.map((therapy, idx) => {
+          const priceLabel = formatServicePrice(
+            therapy.priceType,
+            therapy.priceAmount
+          );
+          const isOlt = therapy.imageUrl === "/images/hair/olt-therapy.jpg";
+          return (
+            <AnimatedReveal
+              key={therapy._id}
+              delay={THEME_CONFIG.motion.staggerDelay * (idx % 3)}
+            >
+              <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-teal)]/35 hover:shadow-[0_12px_32px_rgba(8,38,66,0.08)]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-border-hairline)] bg-white">
+                  {therapy.imageUrl ? (
+                    <Image
+                      src={therapy.imageUrl}
+                      alt={therapy.imageAlt || therapy.title}
+                      fill
+                      unoptimized={therapy.imageUrl.startsWith("/api/")}
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className={
+                        isOlt ? "object-contain p-3 bg-white" : "object-cover"
+                      }
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-[var(--color-surface-ivory)]">
+                      <span className="font-[family-name:var(--font-manrope)] text-[11px] font-semibold uppercase tracking-widest text-[var(--color-outline)]">
+                        Hair &amp; Scalp Care
+                      </span>
+                    </div>
+                  )}
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-[var(--color-navy)] px-3 py-1 font-[family-name:var(--font-manrope)] text-[11px] font-bold tracking-wider text-white">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <h3 className="mb-1.5 font-[family-name:var(--font-playfair)] text-[21px] font-medium leading-snug text-[var(--color-navy-deep)]">
+                      {therapy.title}
+                    </h3>
+                    {priceLabel && (
+                      <p className="mb-2 font-[family-name:var(--font-manrope)] text-[14px] font-bold text-[var(--color-teal-dark)]">
+                        {priceLabel}
+                      </p>
+                    )}
+                    <p className="text-[14.5px] leading-relaxed text-[var(--color-muted)]">
+                      {therapy.shortDescription}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </AnimatedReveal>
+          );
+        })}
+      </div>
+
+      <DynamicInfoGrid items={infoItems} />
+    </>
+  );
+}
 
 export default function HairCarePage() {
   const treatment = TREATMENTS_DATA["hair-care"];
@@ -124,40 +206,13 @@ export default function HairCarePage() {
             </EditorialHeading>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {HAIR_THERAPIES.map((therapy, idx) => (
-              <AnimatedReveal
-                key={therapy.name}
-                delay={THEME_CONFIG.motion.staggerDelay * idx}
-              >
-                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[var(--color-teal)]/35 hover:shadow-[0_12px_32px_rgba(8,38,66,0.08)]">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-border-hairline)] bg-white">
-                    <Image
-                      src={therapy.image}
-                      alt={therapy.imageAlt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className={therapy.imageFit}
-                    />
-                    <span className="absolute left-3.5 top-3.5 rounded-full bg-[var(--color-navy)] px-3 py-1 font-[family-name:var(--font-manrope)] text-[11px] font-bold tracking-wider text-white">
-                      {therapy.number}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <h3 className="mb-2.5 font-[family-name:var(--font-playfair)] text-[21px] font-medium leading-snug text-[var(--color-navy-deep)]">
-                        {therapy.name}
-                      </h3>
-                      <p className="text-[14.5px] leading-relaxed text-[var(--color-muted)]">
-                        {therapy.description}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              </AnimatedReveal>
-            ))}
-          </div>
+          <Suspense
+            fallback={
+              <div className="h-64 animate-pulse rounded-2xl border border-[var(--color-border-hairline)] bg-[var(--color-surface-low)]" />
+            }
+          >
+            <HairServicesDynamicContent />
+          </Suspense>
         </Container>
       </section>
 

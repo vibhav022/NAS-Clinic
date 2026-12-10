@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { PageHero } from "@/components/ui/PageHero";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Clinic Gallery | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Clinic Gallery",
   description:
     "Explore the calm, physician-led environment at NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore.",
-};
+  path: "/gallery",
+  image: "/images/clinic-building.jpg",
+  imageAlt: "NAS Homoeopathy & Aesthetic Clinic, Coimbatore",
+});
 
 export default function GalleryPage() {
   return (

@@ -11,12 +11,16 @@ import { PageHero } from "@/components/ui/PageHero";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
 import { THEME_CONFIG } from "@/config/theme";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Dr. Alfia N, BHMS, PGDCC, C.Derm. | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Dr. Alfia N, BHMS, PGDCC, C.Derm.",
   description:
-    "Meet Dr. Alfia N — Homoeopathy Physician & Aesthetic Cosmetologist at NAS Homoeopathy & Aesthetic Clinic, R.S. Puram, Coimbatore.",
-};
+    "Meet Dr. Alfia N — Homoeopathy Physician & Aesthetic Cosmetologist at NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore.",
+  path: "/doctor",
+  image: "/images/dr-alfia-portrait.webp",
+  imageAlt: "Dr. Alfia N, BHMS, PGDCC, C.Derm. at NAS Clinic Coimbatore",
+});
 
 const CREDENTIALS = [
   {

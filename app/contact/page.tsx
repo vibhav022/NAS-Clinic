@@ -8,12 +8,16 @@ import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { CLINIC_CONFIG } from "@/config/clinic";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact Us | NAS Homoeopathy & Aesthetic Clinic",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact Us — R.S. Puram, Coimbatore",
   description:
     "Reach NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore. Call +91 9361973647, email nasclinic.cbe@gmail.com, or send an enquiry online.",
-};
+  path: "/contact",
+  image: "/images/clinic-building.jpg",
+  imageAlt: "NAS Clinic in R.S. Puram, Coimbatore",
+});
 
 export default function ContactPage() {
   return (

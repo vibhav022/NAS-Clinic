@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useMotionValue, useSpring } from "framer-motion";
-import { Activity, Droplets, Flower2, Sprout } from "lucide-react";
+import { Activity, ArrowUpRight, Droplets, Flower2, Sprout } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
@@ -83,8 +84,8 @@ export function WellnessSection() {
 
   return (
     <section
-      aria-labelledby="wellness-heading"
-      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#F5F1EB]/75 to-white py-10 md:py-20 lg:py-28"
+      aria-label="NAS Women's Wellness"
+      className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#F5F1EB]/75 to-white py-8 sm:py-10 md:py-20 lg:py-28"
     >
       {/* Ambient Background Layer (pointer-events-none, behind content) */}
       <div
@@ -125,7 +126,87 @@ export function WellnessSection() {
         </svg>
       </div>
 
-      <Container className="relative z-10">
+      {/* Mobile Card Layout (< 640px) */}
+      <div className="relative z-10 px-4 sm:hidden">
+        <article className="overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-white shadow-sm">
+          <div className="w-full overflow-hidden">
+            <Image
+              src="/images/wellness-program-360.webp"
+              alt="NAS Women's Wellness — Our 360° Wellness Approach featuring Nutrition, Homoeopathy, Yoga, and Exercise"
+              width={819}
+              height={1024}
+              loading="lazy"
+              sizes="calc(100vw - 32px)"
+              className="block h-auto w-full"
+            />
+          </div>
+
+          <div className="p-[18px]">
+            <SectionLabel className="mb-2">
+              NAS WOMEN&apos;S WELLNESS
+            </SectionLabel>
+
+            <EditorialHeading as="h2" className="mb-3 text-[28px] leading-[1.15]">
+              Wellness Beyond{" "}
+              <span className="italic font-normal text-[#0F8F8D]">
+                the Surface.
+              </span>
+            </EditorialHeading>
+
+            <p className="mb-5 text-[14.5px] leading-relaxed text-[var(--color-muted)]">
+              Our 360° wellness approach honours the interconnected rhythm of
+              women&apos;s health — uniting clinical homoeopathy, sustainable
+              nutrition, mindful yoga, and guided movement for lasting balance.
+            </p>
+
+            {/* 2x2 Pillars on typical phones, single column below 340px */}
+            <div className="mb-5 grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2">
+              {WELLNESS_PILLARS.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="flex flex-col items-start gap-2 rounded-xl border border-[#082642]/10 bg-[var(--color-surface-ivory)]/55 p-3"
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DCEFF2]/80 text-[#0F8F8D]">
+                    <pillar.icon aria-hidden="true" className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-[family-name:var(--font-manrope)] text-[13.5px] font-bold tracking-tight text-[#082642]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-0.5 text-[12px] leading-snug text-[var(--color-muted)]">
+                      {pillar.subtitle}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col items-center gap-2.5">
+              <PrimaryButton
+                href="/book-appointment?service=wellness&mode=online"
+                size="lg"
+                className="w-full"
+              >
+                Join Wellness Program
+              </PrimaryButton>
+
+              <Link
+                href="/wellness"
+                className="group inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 font-[family-name:var(--font-manrope)] text-[14px] font-semibold tracking-[0.02em] text-[var(--color-navy)] transition-colors hover:text-[var(--color-teal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-teal)]"
+              >
+                <span>Explore Wellness</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-4 w-4 text-[var(--color-teal)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                />
+              </Link>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      {/* Preserved Tablet & Desktop Layout (>= 640px) */}
+      <Container className="relative z-10 hidden sm:block">
         <div className="grid grid-cols-1 items-center gap-7 md:gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Side — Editorial Content, 4 Pillars, CTAs */}
           <div className="flex flex-col justify-center lg:col-span-6">
@@ -330,6 +411,7 @@ export function WellnessSection() {
                   alt="NAS Women's Wellness — Our 360° Wellness Approach featuring Nutrition, Homoeopathy, Yoga, and Exercise"
                   width={819}
                   height={1024}
+                  loading="lazy"
                   className="h-auto w-full object-contain"
                   sizes="(max-width: 640px) 92vw, (max-width: 1024px) 470px, 500px"
                 />

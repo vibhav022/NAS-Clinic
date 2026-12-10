@@ -1,11 +1,32 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl, isPreviewDeployment } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  if (isPreviewDeployment()) {
+    return {
+      rules: [
+        {
+          userAgent: "*",
+          disallow: "/",
+        },
+      ],
+    };
+  }
+
+  const siteUrl = getSiteUrl();
 
   return {
     rules: [
+      {
+        userAgent: "Googlebot",
+        allow: "/",
+        disallow: ["/admin", "/api"],
+      },
+      {
+        userAgent: "OAI-SearchBot",
+        allow: "/",
+        disallow: ["/admin", "/api"],
+      },
       {
         userAgent: "*",
         allow: "/",

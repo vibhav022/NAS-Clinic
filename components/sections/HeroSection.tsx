@@ -289,7 +289,7 @@ export function HeroSection() {
                         width={935}
                         height={1024}
                         priority
-                        sizes="(max-width: 1024px) 90vw, 42vw"
+                        sizes="(max-width: 639px) 88vw, (max-width: 1024px) 440px, 42vw"
                         className="relative z-10 w-full max-md:h-[290px] max-md:object-cover max-md:object-top drop-shadow-[0_18px_36px_rgba(10,37,64,0.10)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]"
                       />
                     </motion.div>

@@ -4,7 +4,7 @@ import { publicNoStoreJson } from "@/lib/server/auth";
 import {
   generateBookingReference,
   getTodayIST,
-  mutateDatabase,
+  insertAppointment,
   normalisePhoneDigits,
 } from "@/lib/server/store";
 
@@ -78,33 +78,21 @@ export async function POST(request: Request) {
     }
 
     const now = new Date().toISOString();
-    const record = await mutateDatabase((db) => {
-      let bookingReference = generateBookingReference();
-      while (
-        db.appointments.some((a) => a.bookingReference === bookingReference)
-      ) {
-        bookingReference = generateBookingReference();
-      }
-
-      const item = {
-        _id: crypto.randomUUID(),
-        bookingReference,
-        service: parsed.data.service,
-        mode: parsed.data.mode,
-        patientName: parsed.data.patientName,
-        phone: parsed.data.phone,
-        email: parsed.data.email,
-        preferredDate: parsed.data.preferredDate,
-        preferredTime: parsed.data.preferredTime,
-        reminderOptIn: parsed.data.reminderOptIn,
-        notes: parsed.data.notes,
-        status: "pending" as const,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      db.appointments.unshift(item);
-      return item;
+    const record = await insertAppointment({
+      _id: crypto.randomUUID(),
+      bookingReference: generateBookingReference(),
+      service: parsed.data.service,
+      mode: parsed.data.mode,
+      patientName: parsed.data.patientName,
+      phone: parsed.data.phone,
+      email: parsed.data.email,
+      preferredDate: parsed.data.preferredDate,
+      preferredTime: parsed.data.preferredTime,
+      reminderOptIn: parsed.data.reminderOptIn,
+      notes: parsed.data.notes,
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
     });
 
     return publicNoStoreJson(

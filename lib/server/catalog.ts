@@ -1,8 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { PRODUCTS_DATA } from "@/data/products";
+import { getD1Database } from "./d1";
 import {
   mutateDatabase,
   readDatabase,
+  readPublishedProducts,
+  readPublishedServicesByDestination,
   type ClinicDatabase,
   type ProductCollection,
   type ServiceDestination,
@@ -18,39 +21,39 @@ export const SERVICE_DESTINATIONS: {
   route: string;
   sectionDescription: string;
 }[] = [
-  {
-    value: "skin-aesthetics",
-    label: "Skin & Aesthetics",
-    route: "/skin-aesthetics",
-    sectionDescription:
-      "Appears in the All Skin Services section on /skin-aesthetics.",
-  },
-  {
-    value: "hair-care",
-    label: "Hair & Scalp Care",
-    route: "/hair-care",
-    sectionDescription:
-      "Appears in the Hair & Scalp Care treatments section on /hair-care.",
-  },
-  {
-    value: "wellness",
-    label: "Women's Wellness",
-    route: "/wellness",
-    sectionDescription:
-      "Appears in the Programme Highlights section on /wellness.",
-  },
-];
+    {
+      value: "skin-aesthetics",
+      label: "Skin & Aesthetics",
+      route: "/skin-aesthetics",
+      sectionDescription:
+        "Appears in the All Skin Services section on /skin-aesthetics.",
+    },
+    {
+      value: "hair-care",
+      label: "Hair & Scalp Care",
+      route: "/hair-care",
+      sectionDescription:
+        "Appears in the Hair & Scalp Care treatments section on /hair-care.",
+    },
+    {
+      value: "wellness",
+      label: "Women's Wellness",
+      route: "/wellness",
+      sectionDescription:
+        "Appears in the Programme Highlights section on /wellness.",
+    },
+  ];
 
 export const AL_BEAUTY_CATEGORIES: {
   category: string;
   collection: ProductCollection;
 }[] = [
-  { category: "Lip Care", collection: "lip-care" },
-  { category: "Hair & Scalp Care", collection: "hair-scalp-care" },
-  { category: "Acne & Clarity", collection: "skincare" },
-  { category: "Skin Barrier", collection: "skincare" },
-  { category: "Radiance & Glow", collection: "skincare" },
-];
+    { category: "Lip Care", collection: "lip-care" },
+    { category: "Hair & Scalp Care", collection: "hair-scalp-care" },
+    { category: "Acne & Clarity", collection: "skincare" },
+    { category: "Skin Barrier", collection: "skincare" },
+    { category: "Radiance & Glow", collection: "skincare" },
+  ];
 
 export function resolveCollectionFromCategory(
   category: string
@@ -302,11 +305,70 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
     return db;
   }
 
+  const d1 = await getD1Database();
+  if (d1) {
+    const now = new Date().toISOString();
+
+    const serviceInserts = buildInitialServiceSeedItems(now).map((item) =>
+      d1.prepare(`
+        INSERT INTO services_and_info (
+          id, slug, entry_type, title, short_description, full_details,
+          destination, image_url, image_filename, imagekit_file_id,
+          image_alt, price_type, price_amount, sort_order, status,
+          created_at, updated_at
+        )
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT services_v1 FROM catalog_seed_state WHERE id = 1) = 0
+        ON CONFLICT DO NOTHING
+      `).bind(
+        item._id, item.slug ?? "", item.entryType, item.title,
+        item.shortDescription, item.fullDetails, item.destination,
+        item.imageUrl, item.imageFilename, item.imagekitFileId ?? "",
+        item.imageAlt, item.priceType, item.priceAmount, item.order,
+        item.status, item.createdAt, item.updatedAt
+      )
+    );
+
+    const productInserts = buildInitialProductSeedItems(now).map((item) =>
+      d1.prepare(`
+        INSERT INTO products (
+          id, slug, name, category, collection, badge, size_label,
+          description, full_description, usage_text, key_focus_json,
+          price_amount, image_url, image_filename, imagekit_file_id,
+          image_alt, secondary_image_url, secondary_image_alt,
+          featured_on_home, sort_order, status, created_at, updated_at
+        )
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+        WHERE (SELECT products_v1 FROM catalog_seed_state WHERE id = 1) = 0
+        ON CONFLICT DO NOTHING
+      `).bind(
+        item._id, item.slug, item.name, item.category, item.collection,
+        item.badge, item.sizeLabel, item.description, item.fullDescription,
+        item.usage, JSON.stringify(item.keyFocus), item.priceAmount,
+        item.imageUrl, item.imageFilename, item.imagekitFileId ?? "",
+        item.imageAlt, item.secondaryImageUrl ?? "", item.secondaryImageAlt ?? "",
+        item.featuredOnHome ? 1 : 0, item.order, item.status,
+        item.createdAt, item.updatedAt
+      )
+    );
+
+    await d1.batch([
+      d1.prepare("INSERT OR IGNORE INTO catalog_seed_state (id) VALUES (1)"),
+      ...serviceInserts,
+      ...productInserts,
+      d1.prepare(
+        "UPDATE catalog_seed_state SET services_v1 = 1, products_v1 = 1 WHERE id = 1"
+      ),
+    ]);
+
+    return readDatabase();
+  }
+
   return mutateDatabase((draft) => {
     const now = new Date().toISOString();
 
     if (!draft.catalogSeeded.servicesV1) {
-      const existingIds = new Set(draft.servicesAndInfo.map((s) => s._id));
+      const existingIds = new Set(draft.servicesAndInfo.map((item) => item._id));
       for (const item of buildInitialServiceSeedItems(now)) {
         if (!existingIds.has(item._id)) {
           draft.servicesAndInfo.push(item);
@@ -316,7 +378,7 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
     }
 
     if (!draft.catalogSeeded.productsV1) {
-      const existingSlugs = new Set(draft.products.map((p) => p.slug));
+      const existingSlugs = new Set(draft.products.map((item) => item.slug));
       for (const item of buildInitialProductSeedItems(now)) {
         if (!existingSlugs.has(item.slug)) {
           draft.products.push(item);
@@ -332,6 +394,8 @@ export async function ensureCatalogSeeded(): Promise<ClinicDatabase> {
 export async function getPublishedServicesByDestination(
   destination: ServiceDestination
 ): Promise<StoredServiceInfoItem[]> {
+  const items = await readPublishedServicesByDestination(destination);
+  if (items.length > 0) return items;
   const db = await ensureCatalogSeeded();
   return db.servicesAndInfo
     .filter((item) => item.destination === destination && item.status === "published")
@@ -339,6 +403,8 @@ export async function getPublishedServicesByDestination(
 }
 
 export async function getPublishedProducts(): Promise<StoredProductItem[]> {
+  const items = await readPublishedProducts();
+  if (items.length > 0) return items;
   const db = await ensureCatalogSeeded();
   return db.products
     .filter((item) => item.status === "published")
@@ -353,19 +419,28 @@ export async function getPublishedProductBySlug(
 }
 
 export async function deleteUploadedImageIfUnused(
-  filename: string | undefined
+  filename: string | undefined,
+  imagekitFileId?: string
 ): Promise<void> {
-  if (!filename) return;
+  if (!filename && !imagekitFileId) return;
   const db = await readDatabase();
-  const usedInGallery = db.gallery.some((g) => g.filename === filename);
+  const usedInGallery = db.gallery.some(
+    (g) =>
+      (filename && g.filename === filename) ||
+      (imagekitFileId && g.imagekitFileId === imagekitFileId)
+  );
   const usedInServices = db.servicesAndInfo.some(
-    (s) => s.imageFilename === filename
+    (s) =>
+      (filename && s.imageFilename === filename) ||
+      (imagekitFileId && s.imagekitFileId === imagekitFileId)
   );
   const usedInProducts = db.products.some(
-    (p) => p.imageFilename === filename
+    (p) =>
+      (filename && p.imageFilename === filename) ||
+      (imagekitFileId && p.imagekitFileId === imagekitFileId)
   );
   if (!usedInGallery && !usedInServices && !usedInProducts) {
-    await deleteStoredGalleryImage(filename);
+    await deleteStoredGalleryImage(filename ?? "", imagekitFileId);
   }
 }
 

@@ -161,6 +161,7 @@ export const PRODUCTS_DATA: ProductEntry[] = [
       "Suitable for sensitive skin types",
     ],
     href: "/products/restorative-barrier-cream",
+    image: "/images/products/restorative-barrier-cream.webp",
   },
 ];
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { privateJson, requireAdmin } from "@/lib/server/auth";
 import { computeClinicStatus } from "@/lib/server/clinicStatus";
-import { mutateDatabase, readDatabase } from "@/lib/server/store";
+import { readDatabase, upsertClinicSettings } from "@/lib/server/store";
 
 const patchSchema = z.object({
   mode: z.enum(["follow_hours", "force_open", "force_closed"]),
@@ -50,20 +50,20 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const updated = await mutateDatabase((db) => {
-    db.clinicSettings = {
-      mode: parsed.data.mode,
-      hoursConfirmed:
-        parsed.data.hoursConfirmed ?? db.clinicSettings.hoursConfirmed,
-      closureMessage: parsed.data.closureMessage,
-      overrideExpiresAt:
-        parsed.data.mode === "follow_hours"
-          ? null
-          : parsed.data.overrideExpiresAt ?? null,
-      updatedAt: new Date().toISOString(),
-    };
-    return computeClinicStatus(db.clinicSettings);
-  });
+  const current = await readDatabase();
+  const nextSettings = {
+    mode: parsed.data.mode,
+    hoursConfirmed:
+      parsed.data.hoursConfirmed ?? current.clinicSettings.hoursConfirmed,
+    closureMessage: parsed.data.closureMessage,
+    overrideExpiresAt:
+      parsed.data.mode === "follow_hours"
+        ? null
+        : parsed.data.overrideExpiresAt ?? null,
+    updatedAt: new Date().toISOString(),
+  };
+  await upsertClinicSettings(nextSettings);
+  const updated = computeClinicStatus(nextSettings);
 
   return privateJson({ success: true, data: updated });
 }

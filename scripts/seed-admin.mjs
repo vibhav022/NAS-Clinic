@@ -1,89 +1,127 @@
+#!/usr/bin/env node
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
+import { execFileSync } from "node:child_process";
+import readline from "node:readline";
+import { fileURLToPath } from "node:url";
 
-function getDataDir() {
-  return process.env.CLINIC_DATA_DIR || path.join(process.cwd(), ".data");
+function parseArgs(argv) {
+  let databaseId = "";
+  let remote = true;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--database-id" && argv[i + 1]) {
+      databaseId = argv[++i];
+    } else if (argv[i] === "--local") {
+      remote = false;
+    } else if (argv[i] === "--remote") {
+      remote = true;
+    }
+  }
+  return { databaseId, remote };
 }
 
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `scrypt:${salt}:${derived}`;
+function promptLine(question, hidden = false) {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+    });
+    if (!hidden) {
+      rl.question(question, (answer) => {
+        rl.close();
+        resolve(answer.trim());
+      });
+      return;
+    }
+
+    process.stdout.write(question);
+    const stdin = process.stdin;
+    const onData = (char) => {
+      const str = char.toString("utf8");
+      if (str === "\n" || str === "\r" || str === "\u0004") {
+        stdin.setRawMode?.(false);
+        stdin.pause();
+        stdin.removeListener("data", onData);
+        process.stdout.write("\n");
+        rl.close();
+        resolve(buffer.trim());
+      } else if (str === "\u0003") {
+        process.exit(1);
+      } else if (str === "\u007f" || str === "\b") {
+        buffer = buffer.slice(0, -1);
+      } else {
+        buffer += str;
+      }
+    };
+    let buffer = "";
+    stdin.resume();
+    stdin.setRawMode?.(true);
+    stdin.on("data", onData);
+  });
+}
+
+function escapeSql(val) {
+  return `'${String(val).replace(/'/g, "''")}'`;
 }
 
 async function main() {
-  const name = process.env.ADMIN_SEED_NAME?.trim();
-  const email = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
-  const password = process.env.ADMIN_SEED_PASSWORD;
-
-  if (!name || !email || !password || password.length < 10) {
+  const { databaseId, remote } = parseArgs(process.argv.slice(2));
+  if (!databaseId) {
     console.error(
-      "Missing or invalid admin seed env vars.\n" +
-        "Set ADMIN_SEED_NAME, ADMIN_SEED_EMAIL, and ADMIN_SEED_PASSWORD (min 10 characters) before running seed:admin."
+      "Usage: npm run seed:admin -- --database-id <YOUR_D1_DATABASE_ID> [--local]"
     );
     process.exit(1);
   }
 
-  const dataDir = getDataDir();
-  const dbPath = path.join(dataDir, "clinic-db.json");
-  await fs.mkdir(dataDir, { recursive: true });
+  const name =
+    (await promptLine("Admin name (default: Dr. Alfia N): ")) || "Dr. Alfia N";
+  const email = (await promptLine("Admin email: ")).toLowerCase();
+  const password = await promptLine("Admin password (min 8 chars): ", true);
 
-  let db = {
-    admins: [],
-    appointments: [],
-    enquiries: [],
-    gallery: [],
-    clinicSettings: {
-      mode: "follow_hours",
-      hoursConfirmed: false,
-      closureMessage: "",
-      overrideExpiresAt: null,
-      updatedAt: new Date().toISOString(),
-    },
-  };
-
-  try {
-    const raw = await fs.readFile(dbPath, "utf8");
-    db = { ...db, ...JSON.parse(raw) };
-  } catch (err) {
-    if (err.code !== "ENOENT") throw err;
+  if (!email || !email.includes("@")) {
+    console.error("Valid admin email is required.");
+    process.exit(1);
+  }
+  if (!password || password.length < 8) {
+    console.error("Password must be at least 8 characters.");
+    process.exit(1);
   }
 
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  const passwordHash = `scrypt:${salt}:${derived}`;
+  const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  const passwordHash = hashPassword(password);
-  const existingIdx = db.admins.findIndex((a) => a.email === email);
 
-  if (existingIdx >= 0) {
-    db.admins[existingIdx] = {
-      ...db.admins[existingIdx],
-      name,
-      passwordHash,
-      role: "super_admin",
-      isActive: true,
-      updatedAt: now,
-    };
-  } else {
-    db.admins.push({
-      _id: crypto.randomUUID(),
-      name,
-      email,
-      passwordHash,
-      role: "super_admin",
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    });
-  }
+  const sql = `INSERT INTO admins (id, name, email, password_hash, role, is_active, created_at, updated_at)
+VALUES (${escapeSql(id)}, ${escapeSql(name)}, ${escapeSql(email)}, ${escapeSql(passwordHash)}, 'super_admin', 1, ${escapeSql(now)}, ${escapeSql(now)})
+ON CONFLICT(email) DO UPDATE SET
+  name = excluded.name,
+  password_hash = excluded.password_hash,
+  is_active = 1,
+  updated_at = excluded.updated_at;`;
 
-  const tmpPath = `${dbPath}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmpPath, JSON.stringify(db, null, 2), "utf8");
-  await fs.rename(tmpPath, dbPath);
+  const args = [
+    "wrangler",
+    "d1",
+    "execute",
+    databaseId,
+    remote ? "--remote" : "--local",
+    "--command",
+    sql,
+  ];
 
-  console.info(`[seed:admin] Super admin ready for ${email} in ${dbPath}`);
+const wranglerPath = fileURLToPath(
+    new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url)
+  );
+
+  execFileSync(process.execPath, [wranglerPath, ...args.slice(1)], {
+    stdio: "inherit",
+  });
+
+  console.log(`Admin user "${email}" seeded in D1.`);
 }
 
 main().catch((err) => {
-  console.error("[seed:admin] Failed:", err);
-  process.exit(1);
+  console.error(`Admin setup failed (${err.code ?? err.status ?? "unknown error"}).`);
+  process.exitCode = 1;
 });

@@ -7,7 +7,8 @@ import {
   slugifyText,
 } from "@/lib/server/catalog";
 import {
-  mutateDatabase,
+  deleteServiceInfoItem,
+  updateServiceInfoItem,
   type PublishStatus,
   type ServiceDestination,
   type ServiceEntryType,
@@ -170,16 +171,21 @@ export async function PATCH(
       );
     }
 
-    let savedReplacement: { filename: string; imageUrl: string } | null = null;
+    let savedReplacement: {
+      filename: string;
+      imageUrl: string;
+      imagekitFileId: string;
+    } | null = null;
     if (replacementFile) {
-      savedReplacement = await saveValidatedGalleryImage(replacementFile);
+      savedReplacement = await saveValidatedGalleryImage(replacementFile, {
+        folder: "/nas-clinic/services",
+        isPrivate: status === "draft",
+      });
     }
 
     let previousFilename = "";
-    const updated = await mutateDatabase((db) => {
-      const item = db.servicesAndInfo.find((s) => s._id === id);
-      if (!item) return null;
-
+    let previousFileId = "";
+    const updated = await updateServiceInfoItem(id, (item) => {
       if (entryType !== undefined) item.entryType = entryType;
       if (title !== undefined) {
         item.title = title;
@@ -205,11 +211,15 @@ export async function PATCH(
 
       if (savedReplacement) {
         previousFilename = item.imageFilename;
+        previousFileId = item.imagekitFileId ?? "";
         item.imageFilename = savedReplacement.filename;
+        item.imagekitFileId = savedReplacement.imagekitFileId;
         item.imageUrl = savedReplacement.imageUrl;
       } else if (clearImage) {
         previousFilename = item.imageFilename;
+        previousFileId = item.imagekitFileId ?? "";
         item.imageFilename = "";
+        item.imagekitFileId = "";
         item.imageUrl = "";
         item.imageAlt = "";
       }
@@ -220,7 +230,10 @@ export async function PATCH(
 
     if (!updated) {
       if (savedReplacement) {
-        await deleteStoredGalleryImage(savedReplacement.filename);
+        await deleteStoredGalleryImage(
+          savedReplacement.filename,
+          savedReplacement.imagekitFileId
+        );
       }
       return privateJson(
         {
@@ -231,8 +244,11 @@ export async function PATCH(
       );
     }
 
-    if (previousFilename && previousFilename !== updated.imageFilename) {
-      await deleteUploadedImageIfUnused(previousFilename);
+    if (
+      (previousFilename && previousFilename !== updated.imageFilename) ||
+      (previousFileId && previousFileId !== updated.imagekitFileId)
+    ) {
+      await deleteUploadedImageIfUnused(previousFilename, previousFileId);
     }
 
     revalidateCatalogPaths();
@@ -260,12 +276,7 @@ export async function DELETE(
   await ensureCatalogSeeded();
   const { id } = await context.params;
 
-  const removed = await mutateDatabase((db) => {
-    const idx = db.servicesAndInfo.findIndex((s) => s._id === id);
-    if (idx === -1) return null;
-    const [deleted] = db.servicesAndInfo.splice(idx, 1);
-    return deleted;
-  });
+  const removed = await deleteServiceInfoItem(id);
 
   if (!removed) {
     return privateJson(
@@ -277,7 +288,7 @@ export async function DELETE(
     );
   }
 
-  await deleteUploadedImageIfUnused(removed.imageFilename);
+  await deleteUploadedImageIfUnused(removed.imageFilename, removed.imagekitFileId);
   revalidateCatalogPaths();
 
   return privateJson({ success: true, data: { deleted: true, _id: id } });

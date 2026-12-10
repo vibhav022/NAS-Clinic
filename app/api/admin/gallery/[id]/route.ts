@@ -1,5 +1,5 @@
 import { privateJson, requireAdmin } from "@/lib/server/auth";
-import { mutateDatabase } from "@/lib/server/store";
+import { deleteGalleryItem, updateGalleryItem } from "@/lib/server/store";
 import {
   deleteStoredGalleryImage,
   saveValidatedGalleryImage,
@@ -94,10 +94,7 @@ export async function PATCH(
     }
 
     let previousFilename: string | null = null;
-    const updated = await mutateDatabase((db) => {
-      const item = db.gallery.find((g) => g._id === id);
-      if (!item) return null;
-
+    const updated = await updateGalleryItem(id, (item) => {
       if (title !== undefined) item.title = title;
       if (altText !== undefined) item.altText = altText;
       if (label !== undefined) item.label = label.slice(0, 40) || "Clinic";
@@ -153,17 +150,7 @@ export async function DELETE(
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id } = await context.params;
-  const deleted = await mutateDatabase((db) => {
-    const idx = db.gallery.findIndex((g) => g._id === id);
-    if (idx === -1) return null;
-    const [removed] = db.gallery.splice(idx, 1);
-    db.gallery
-      .sort((a, b) => a.order - b.order)
-      .forEach((item, i) => {
-        item.order = i;
-      });
-    return removed;
-  });
+  const deleted = await deleteGalleryItem(id);
 
   if (!deleted) {
     return privateJson(

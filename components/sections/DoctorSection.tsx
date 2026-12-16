@@ -62,23 +62,26 @@ export function DoctorSection() {
               className="mb-2.5 font-[family-name:var(--font-playfair)] text-[clamp(1.85rem,4vw,3.35rem)] font-normal leading-[1.12] tracking-tight text-[var(--color-navy-deep)] md:mb-5"
             >
               Care That Begins With{" "}
-              <span className="italic font-normal text-[var(--color-teal)]">
+              <span className="italic font-normal text-[var(--color-teal-dark)]">
                 Understanding.
               </span>
             </motion.h2>
 
-            <motion.p
+            <motion.div
               {...reveal(0.2, 14, 0.5)}
               className="mb-5 font-[family-name:var(--font-manrope)] text-[clamp(0.9rem,1.4vw,1.0625rem)] font-medium tracking-[0.01em] text-[var(--color-muted)] md:mb-9"
             >
-              <span className="font-semibold text-[var(--color-navy)]">
+              <p className="font-semibold text-[var(--color-navy)]">
                 {CLINIC_CONFIG.doctor.name}
-              </span>{" "}
-              — {CLINIC_CONFIG.doctor.credentials}
-              <span className="mt-1 block text-[14.5px] font-medium text-[var(--color-teal-dark)] md:text-[15.5px]">
-                {CLINIC_CONFIG.doctor.role}
-              </span>
-            </motion.p>
+              </p>
+              <p className="mt-0.5 text-[14.5px] text-[var(--color-muted)] md:text-[15.5px]">
+                {CLINIC_CONFIG.doctor.credentials}
+              </p>
+              <p className="mt-1 text-[14.5px] font-medium text-[var(--color-teal-dark)] md:text-[15.5px]">
+                Founder – NAS Homoeopathy &amp; Aesthetic Clinic, NAS Women&apos;s
+                Wellness and AlBeauty Skincare
+              </p>
+            </motion.div>
 
             <motion.div
               {...reveal(0.28, 14, 0.5)}

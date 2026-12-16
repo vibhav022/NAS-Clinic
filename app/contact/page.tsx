@@ -106,9 +106,6 @@ export default function ContactPage() {
                     <p className="text-[15px] text-[var(--color-charcoal)]">
                       {CLINIC_CONFIG.location.fullAddress}
                     </p>
-                    <p className="text-[13px] text-[var(--color-muted)]">
-                      {CLINIC_CONFIG.location.landmark}
-                    </p>
                   </div>
                 </div>
 
@@ -149,13 +146,13 @@ export default function ContactPage() {
                 </div>
                 <div className="flex items-center justify-between border-t border-[var(--color-border-hairline)] bg-white px-4 py-3">
                   <span className="text-[12px] text-[var(--color-muted)]">
-                    Landmark: {CLINIC_CONFIG.location.landmark}
+                    {CLINIC_CONFIG.location.shortAddress}
                   </span>
                   <a
                     href={CLINIC_CONFIG.location.mapDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-[family-name:var(--font-manrope)] text-[12px] font-semibold text-[var(--color-teal)] hover:underline"
+                    className="font-[family-name:var(--font-manrope)] text-[12px] font-semibold text-[var(--color-teal-dark)] hover:underline"
                   >
                     Open in Google Maps →
                   </a>

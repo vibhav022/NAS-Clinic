@@ -133,8 +133,8 @@ export function WellnessSection() {
             <Image
               src="/images/wellness-program-360.webp"
               alt="NAS Women's Wellness — Our 360° Wellness Approach featuring Nutrition, Homoeopathy, Yoga, and Exercise"
-              width={819}
-              height={1024}
+              width={720}
+              height={900}
               loading="lazy"
               sizes="calc(100vw - 32px)"
               className="block h-auto w-full"
@@ -147,9 +147,9 @@ export function WellnessSection() {
             </SectionLabel>
 
             <EditorialHeading as="h2" className="mb-3 text-[28px] leading-[1.15]">
-              Wellness Beyond{" "}
-              <span className="italic font-normal text-[#0F8F8D]">
-                the Surface.
+              A Holistic Approach to{" "}
+              <span className="italic font-normal text-[var(--color-teal-dark)]">
+                Women&apos;s Wellness.
               </span>
             </EditorialHeading>
 
@@ -228,9 +228,9 @@ export function WellnessSection() {
               transition={{ duration: 0.65, delay: 0.08, ease: revealEase }}
             >
               <EditorialHeading as="h2" id="wellness-heading" className="mb-5">
-                Wellness Beyond{" "}
-                <span className="italic font-normal text-[#0F8F8D]">
-                  the Surface.
+                A Holistic Approach to{" "}
+                <span className="italic font-normal text-[var(--color-teal-dark)]">
+                  Women&apos;s Wellness.
                 </span>
               </EditorialHeading>
             </motion.div>
@@ -409,8 +409,8 @@ export function WellnessSection() {
                 <Image
                   src="/images/wellness-program-360.webp"
                   alt="NAS Women's Wellness — Our 360° Wellness Approach featuring Nutrition, Homoeopathy, Yoga, and Exercise"
-                  width={819}
-                  height={1024}
+                  width={720}
+                  height={900}
                   loading="lazy"
                   className="h-auto w-full object-contain"
                   sizes="(max-width: 640px) 92vw, (max-width: 1024px) 470px, 500px"

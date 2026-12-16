@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
-import { PrimaryButton } from "@/components/ui/Button";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { ClinicStatusBadge } from "@/components/ui/ClinicStatusBadge";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
@@ -12,7 +12,7 @@ const CONTACT_ITEMS = [
   {
     icon: MapPin,
     label: "Address",
-    value: `${CLINIC_CONFIG.location.fullAddress} (${CLINIC_CONFIG.location.landmark})`,
+    value: CLINIC_CONFIG.location.fullAddress,
     href: CLINIC_CONFIG.location.mapDirectionsUrl,
   },
   {
@@ -43,8 +43,8 @@ export function ContactSection() {
               <div>
                 <SectionLabel className="mb-2 md:mb-3">Find Us</SectionLabel>
                 <EditorialHeading as="h2" id="contact-heading" className="mb-5 md:mb-7">
-                  Our Coimbatore{" "}
-                  <span className="italic font-normal">Sanctuary.</span>
+                  Visit{" "}
+                  <span className="italic font-normal">NAS Clinic.</span>
                 </EditorialHeading>
 
                 <div className="space-y-4 md:space-y-6">
@@ -58,9 +58,14 @@ export function ContactSection() {
                         <h3 className="font-[family-name:var(--font-manrope)] text-[13px] font-semibold text-[var(--color-navy)]">
                           {item.label}
                         </h3>
-                        <p className="mt-0.5 break-words text-[13.5px] leading-relaxed text-[var(--color-muted)] md:text-[14px]">
+                        <a
+                          href={item.href}
+                          target={item.label === "Address" ? "_blank" : undefined}
+                          rel={item.label === "Address" ? "noopener noreferrer" : undefined}
+                          className="mt-0.5 block break-words text-[13.5px] leading-relaxed text-[var(--color-muted)] transition-colors hover:text-[var(--color-teal-dark)] md:text-[14px]"
+                        >
                           {item.value}
-                        </p>
+                        </a>
                       </div>
                     </div>
                   ))}
@@ -84,15 +89,22 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-[var(--color-border-hairline)] pt-5 md:mt-8 md:pt-7">
+              <div className="mt-6 flex flex-col gap-3 border-t border-[var(--color-border-hairline)] pt-5 sm:flex-row sm:flex-wrap md:mt-8 md:pt-7">
                 <PrimaryButton
+                  href="/book-appointment"
+                  size="md"
+                  className="min-h-[44px] w-full justify-between sm:w-auto"
+                >
+                  Book a Consultation
+                </PrimaryButton>
+                <SecondaryButton
                   href={CLINIC_CONFIG.location.mapDirectionsUrl}
                   external
                   size="md"
-                  className="min-h-[44px] w-full justify-between md:w-auto"
+                  className="min-h-[44px] w-full justify-center sm:w-auto"
                 >
                   Get Directions
-                </PrimaryButton>
+                </SecondaryButton>
               </div>
             </div>
           </AnimatedReveal>
@@ -123,7 +135,7 @@ export function ContactSection() {
                       NAS Clinic, R.S. Puram
                     </p>
                     <p className="text-[12px] text-[var(--color-muted)]">
-                      {CLINIC_CONFIG.location.landmark} · {CLINIC_CONFIG.location.consultationModes}
+                      {CLINIC_CONFIG.location.shortAddress} · {CLINIC_CONFIG.location.consultationModes}
                     </p>
                   </div>
                 </div>
@@ -131,7 +143,7 @@ export function ContactSection() {
                   href={CLINIC_CONFIG.location.mapDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pointer-events-auto hidden font-[family-name:var(--font-manrope)] text-[12px] font-bold text-[var(--color-teal)] hover:underline sm:inline"
+                  className="pointer-events-auto hidden font-[family-name:var(--font-manrope)] text-[12px] font-bold text-[var(--color-teal-dark)] hover:underline sm:inline"
                 >
                   View Map →
                 </a>

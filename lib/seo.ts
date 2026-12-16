@@ -56,7 +56,7 @@ export function buildPageMetadata({
   title,
   description,
   path,
-  image = "/images/dr-alfia-hero.png",
+  image = "/images/dr-alfia-hero.webp",
   imageAlt = `${CLINIC_CONFIG.brand.name} — ${CLINIC_CONFIG.location.shortAddress}`,
   type = "website",
   noIndex = false,
@@ -103,27 +103,29 @@ export function buildPageMetadata({
 
 export function buildClinicJsonLd() {
   const siteUrl = getSiteUrl();
+  const clinicAddress = {
+    "@type": "PostalAddress",
+    streetAddress: "First Floor, 124-A, Sir Shanmugam Road, R.S. Puram",
+    addressLocality: CLINIC_CONFIG.location.city,
+    addressRegion: CLINIC_CONFIG.location.state,
+    postalCode: CLINIC_CONFIG.location.pincode,
+    addressCountry: "IN",
+  };
 
   return {
     "@context": "https://schema.org",
     "@type": "MedicalClinic",
+    "@id": `${siteUrl}/#clinic`,
     name: CLINIC_CONFIG.brand.name,
     alternateName: "NAS Clinic",
     description:
       "Physician-led classical homoeopathy, clinical skin & aesthetic treatments, hair & scalp care, and women's wellness in R.S. Puram, Coimbatore.",
     url: siteUrl,
-    logo: `${siteUrl}/images/dr-alfia-hero.png`,
+    logo: `${siteUrl}/branding/nas-logo.webp`,
     image: `${siteUrl}/images/clinic-building.jpg`,
     telephone: "+91-9361973647",
     email: CLINIC_CONFIG.contact.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "First Floor, 124-A, Sir Shanmugam Road, R.S. Puram",
-      addressLocality: CLINIC_CONFIG.location.city,
-      addressRegion: CLINIC_CONFIG.location.state,
-      postalCode: CLINIC_CONFIG.location.pincode,
-      addressCountry: "IN",
-    },
+    address: clinicAddress,
     medicalSpecialty: [
       "Homeopathy",
       "Dermatology",
@@ -131,8 +133,16 @@ export function buildClinicJsonLd() {
     ],
     founder: {
       "@type": "Physician",
+      "@id": `${siteUrl}/#dr-alfia`,
       name: CLINIC_CONFIG.doctor.name,
       jobTitle: CLINIC_CONFIG.doctor.role,
+      url: `${siteUrl}/doctor`,
+      image: `${siteUrl}/images/dr-alfia-portrait.webp`,
+      telephone: "+91-9361973647",
+      address: clinicAddress,
+      worksFor: {
+        "@id": `${siteUrl}/#clinic`,
+      },
     },
     sameAs: [CLINIC_CONFIG.contact.instagramUrl],
   };

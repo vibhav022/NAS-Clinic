@@ -36,7 +36,7 @@ export type VariantButtonProps =
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "group bg-gradient-to-b from-[#14A5A2] via-[#0F8F8D] to-[#0A6463] text-white border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_22px_rgba(15,143,141,0.32)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_28px_rgba(15,143,141,0.42)] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),0_2px_8px_rgba(15,143,141,0.25)]",
+    "group bg-gradient-to-b from-[#0c7a78] via-[#006a68] to-[#005553] text-white border border-white/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_8px_22px_rgba(0,106,104,0.32)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_12px_28px_rgba(0,106,104,0.42)] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),0_2px_8px_rgba(0,106,104,0.25)]",
   secondary:
     "border border-[var(--color-navy)]/20 bg-white text-[var(--color-navy)] hover:bg-[var(--color-clinical-blue)]/50 hover:border-[var(--color-navy)]/40 shadow-sm",
 };

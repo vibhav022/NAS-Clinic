@@ -19,7 +19,7 @@ export function TextLink({
   external = false,
 }: TextLinkProps) {
   const classes = cn(
-    "group inline-flex items-center gap-2 font-[family-name:var(--font-manrope)] text-[14px] font-semibold tracking-[0.03em] text-[var(--color-teal)] transition-colors duration-200 hover:text-[var(--color-navy)]",
+    "group inline-flex items-center gap-2 font-[family-name:var(--font-manrope)] text-[14px] font-semibold tracking-[0.03em] text-[var(--color-teal-dark)] transition-colors duration-200 hover:text-[var(--color-navy)]",
     className
   );
 

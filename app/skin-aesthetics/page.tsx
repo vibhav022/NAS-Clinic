@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { connection } from "next/server";
 import {
   Calendar,
@@ -31,10 +32,10 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Skin & Aesthetic Treatments in Coimbatore",
   description:
-    "Clinical skin & aesthetics at NAS Clinic, R.S. Puram, Coimbatore — HydraFacial packages, acne care, pigmentation and melasma care, chemical peels, BB Bridal Glow Facial, and PMU services.",
+    "Explore personalised skin and aesthetic treatments at NAS Clinic, including HydraFacial, pigmentation care and skincare consultations in R.S. Puram, Coimbatore.",
   path: "/skin-aesthetics",
-  image: "/images/services/aesthetics.jpg",
-  imageAlt: "HydraFacial and clinical skin treatments at NAS Clinic Coimbatore",
+  image: "/images/services/aesthetics.webp",
+  imageAlt: "HydraFacial treatment information at NAS Clinic, Coimbatore.",
 });
 
 const BOOK_SKIN_HREF = "/book-appointment?service=skin-aesthetics";
@@ -210,8 +211,10 @@ export default function SkinAestheticsPage() {
             </div>
 
             <h1 className="mb-3 font-[family-name:var(--font-playfair)] text-[30px] font-normal leading-[1.12] tracking-tight text-[var(--color-navy-deep)] sm:mb-4 sm:text-[40px] lg:mb-5 lg:text-[54px] lg:leading-[1.1]">
-              Skin &amp;{" "}
-              <span className="italic font-normal">Aesthetic Care.</span>
+              Skin &amp; Aesthetic{" "}
+              <span className="italic font-normal">
+                Treatments in Coimbatore
+              </span>
             </h1>
 
             <p className="mb-5 max-w-2xl text-[15.5px] leading-relaxed text-[var(--color-muted)] sm:mb-6 sm:text-[17px] lg:mb-7 lg:text-[18px]">
@@ -271,7 +274,7 @@ export default function SkinAestheticsPage() {
               <div className="overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-white">
                 <div className="relative aspect-[16/9] w-full lg:aspect-[16/10]">
                   <Image
-                    src="/images/services/aesthetics.jpg"
+                    src="/images/services/aesthetics.webp"
                     alt="HydraFacial clinical treatment at NAS Clinic"
                     fill
                     priority
@@ -485,6 +488,22 @@ export default function SkinAestheticsPage() {
             <div className="lg:col-span-7">
               <Accordion items={accordionItems} />
             </div>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--color-border-hairline)] pt-6 text-[13.5px] font-medium text-[var(--color-navy)]">
+            <span className="text-[var(--color-muted)]">Explore more:</span>
+            <Link href="/doctor" className="text-[var(--color-teal-dark)] hover:underline">
+              Meet Dr. Alfia N
+            </Link>
+            <Link href="/homoeopathy" className="text-[var(--color-teal-dark)] hover:underline">
+              Personalised Homoeopathy
+            </Link>
+            <Link href="/hair-care" className="text-[var(--color-teal-dark)] hover:underline">
+              Hair &amp; Scalp Care
+            </Link>
+            <Link href="/contact" className="text-[var(--color-teal-dark)] hover:underline">
+              Clinic Location &amp; Contact
+            </Link>
           </div>
         </Container>
       </section>

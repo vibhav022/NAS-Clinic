@@ -26,7 +26,7 @@ export function AppointmentCTA() {
           <div className="mx-auto max-w-3xl text-center">
             <AnimatedReveal>
               <span className="mb-5 block font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-clinical-blue)]">
-                Begin Your Healing
+                Begin Your Wellness Journey
               </span>
             </AnimatedReveal>
 

@@ -4,13 +4,11 @@ import Image from "next/image";
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, Calendar, Leaf } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { EditorialHeading } from "@/components/ui/EditorialHeading";
 import { CLINIC_CONFIG } from "@/config/clinic";
-import { THEME_CONFIG } from "@/config/theme";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const ENQUIRY_WHATSAPP_URL = CLINIC_CONFIG.getWhatsAppUrl(
@@ -132,7 +130,6 @@ export function HeroSection() {
         <div className="grid grid-cols-1 items-center gap-6 md:min-h-[calc(82vh-80px)] md:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Editorial Column */}
           <div className="flex flex-col justify-center lg:col-span-7 lg:pr-8">
-            <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 0.5} inView={false}>
               <div className="mb-3 flex items-center gap-2.5 md:mb-5 md:gap-3">
                 <Leaf
                   aria-hidden="true"
@@ -146,9 +143,7 @@ export function HeroSection() {
                   className="hidden h-px w-16 bg-[var(--color-teal-dark)]/25 sm:inline-block"
                 />
               </div>
-            </AnimatedReveal>
 
-            <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay} inView={false}>
               <EditorialHeading
                 as="h1"
                 size="hero"
@@ -163,16 +158,12 @@ export function HeroSection() {
                   </span>
                 </span>
               </EditorialHeading>
-            </AnimatedReveal>
 
-            <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2} inView={false}>
               <p className="mb-5 max-w-xl text-[15.5px] leading-[1.58] text-[var(--color-muted)] md:mb-8 md:text-[18px] md:leading-[1.65]">
                 Personalised homoeopathy, advanced aesthetics and holistic
                 wellness designed around you.
               </p>
-            </AnimatedReveal>
 
-            <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 3} inView={false}>
               <div className="flex flex-col items-start gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-4">
                 <div className="w-full md:w-auto">
                   <PrimaryButton
@@ -213,17 +204,11 @@ export function HeroSection() {
                   </SecondaryButton>
                 </div>
               </div>
-            </AnimatedReveal>
           </div>
 
           {/* Right Editorial Imagery Column — Doctor Portrait with Arched Sage Backdrop */}
           <div className="relative lg:col-span-5">
-            <AnimatedReveal
-              delay={THEME_CONFIG.motion.staggerDelay * 1.5}
-              yOffset={22}
-              inView={false}
-            >
-              <div className="relative mx-auto max-w-[440px] lg:max-w-none">
+            <div className="relative mx-auto max-w-[440px] lg:max-w-none">
                 {/* Soft arched sage backdrop behind Dr. Alfia */}
                 <div
                   aria-hidden="true"
@@ -284,12 +269,13 @@ export function HeroSection() {
                       }
                     >
                       <Image
-                        src="/images/dr-alfia-hero.png"
+                        src="/images/dr-alfia-hero.webp"
                         alt={`${CLINIC_CONFIG.doctor.name} — ${CLINIC_CONFIG.doctor.role} at NAS Homoeopathy & Aesthetic Clinic, Coimbatore`}
-                        width={935}
-                        height={1024}
+                        width={760}
+                        height={832}
                         priority
-                        sizes="(max-width: 639px) 88vw, (max-width: 1024px) 440px, 42vw"
+                        fetchPriority="high"
+                        sizes="(max-width: 767px) 320px, (max-width: 1023px) 440px, 500px"
                         className="relative z-10 w-full max-md:h-[290px] max-md:object-cover max-md:object-top drop-shadow-[0_18px_36px_rgba(10,37,64,0.10)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]"
                       />
                     </motion.div>
@@ -306,7 +292,6 @@ export function HeroSection() {
                   </p>
                 </div>
               </div>
-            </AnimatedReveal>
           </div>
         </div>
       </Container>

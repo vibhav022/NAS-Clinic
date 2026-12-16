@@ -36,6 +36,8 @@ export const CLINIC_CONFIG = {
       "https://maps.google.com/maps?q=124-A%2C%20Sir%20Shanmugam%20Road%2C%20R.S.%20Puram%2C%20Coimbatore%2C%20Tamil%20Nadu%20641002&t=&z=16&ie=UTF8&iwloc=&output=embed",
     mapDirectionsUrl:
       "https://www.google.com/maps/search/?api=1&query=124-A%2C+Sir+Shanmugam+Road%2C+R.S.+Puram%2C+Coimbatore%2C+Tamil+Nadu+641002",
+    googleReviewsUrl:
+      "https://www.google.com/maps/place/NAS+Homeopathy+%26+aesthetic+clinic+%2F+skin+clinic+%2F+best+homeopathy+clinic/@11.0055353,76.9506715,741m/data=!3m1!1e3!4m8!3m7!1s0x60fe4ac7e83c7043:0x88fb34737298c66a!8m2!3d11.00553!4d76.9532464!9m1!1b1!16s%2Fg%2F11whnz0r1g",
   },
   hours: {
     // ⚠️ PENDING FINAL CLIENT CONFIRMATION

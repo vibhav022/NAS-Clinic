@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     siteName: CLINIC_CONFIG.brand.name,
     images: [
       {
-        url: "/images/dr-alfia-hero.png",
+        url: "/images/dr-alfia-hero.webp",
         alt: `${CLINIC_CONFIG.doctor.name} at ${CLINIC_CONFIG.brand.name}`,
       },
     ],
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     title: "NAS Clinic | Homoeopathy & Aesthetics in Coimbatore",
     description:
       "Personalised homoeopathy, clinical skin & aesthetics, and holistic wellness in R.S. Puram, Coimbatore.",
-    images: ["/images/dr-alfia-hero.png"],
+    images: ["/images/dr-alfia-hero.webp"],
   },
   robots: previewMode
     ? { index: false, follow: false }

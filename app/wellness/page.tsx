@@ -35,9 +35,9 @@ import {
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Thyroid & Women's Wellness Programme",
+  title: "Women's Wellness & Online Consultations",
   description:
-    "Personalised consultations, nutrition guidance, live online yoga and regular follow-up with NAS Women's Wellness at NAS Clinic, Coimbatore.",
+    "Explore personalised women's wellness consultations, hormonal health guidance and online consultation options through NAS Women's Wellness.",
   path: "/wellness",
   image: "/images/wellness-program-360.webp",
   imageAlt: "NAS Women's Wellness 360-degree programme",
@@ -238,15 +238,19 @@ export default function WellnessPage() {
                 size="hero"
                 className="mb-5 text-[var(--color-navy-deep)]"
               >
-                Thyroid Wellness{" "}
+                A Holistic Approach to{" "}
                 <span className="italic font-normal text-[#6B182E]">
-                  Programme
+                  Women&apos;s Wellness
                 </span>
               </EditorialHeading>
 
-              <p className="mx-auto mb-6 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)] sm:text-[18px]">
+              <p className="mx-auto mb-4 max-w-2xl text-[16px] leading-relaxed text-[var(--color-muted)] sm:text-[18px]">
                 Personalised consultations, nutrition guidance, live online yoga
                 and regular follow-up with NAS Women&apos;s Wellness.
+              </p>
+              <p className="mx-auto mb-6 max-w-2xl text-[13.5px] leading-relaxed text-[var(--color-muted)]">
+                Designed to support thyroid health &amp; lifestyle management
+                alongside appropriate medical assessment and prescribed care.
               </p>
 
               {/* Three Short Highlights */}

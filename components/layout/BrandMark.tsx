@@ -39,11 +39,12 @@ export function BrandMark({
       )}
     >
       <Image
-        src="/branding/nas-logo.png"
+        src="/branding/nas-logo.webp"
         alt={CLINIC_CONFIG.brand.name}
         width={320}
-        height={175}
-        priority
+        height={176}
+        loading={variant === "light" ? "lazy" : "eager"}
+        sizes="(max-width: 767px) 100px, 120px"
         className={cn(
           "w-auto object-contain transition-all duration-300 ease-out",
           sizeClasses,

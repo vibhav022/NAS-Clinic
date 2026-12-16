@@ -12,18 +12,18 @@ import { CLINIC_CONFIG } from "@/config/clinic";
 import { buildPageMetadata } from "@/lib/seo";
 
 const homeMeta = buildPageMetadata({
-  title: "NAS Clinic | Homoeopathy & Aesthetics in Coimbatore",
+  title: "NAS Clinic | Homoeopathy & Skin Care Clinic in Coimbatore",
   description:
-    "Discover personalised homoeopathy consultations, clinical skin & aesthetics, hair & scalp care, and holistic wellness at NAS Clinic — led by Dr. Alfia N in R.S. Puram, Coimbatore.",
+    "Discover personalised homoeopathy consultations, skin and aesthetic treatments, hair care and women's wellness at NAS Clinic, R.S. Puram, Coimbatore.",
   path: "/",
-  image: "/images/dr-alfia-hero.png",
+  image: "/images/dr-alfia-hero.webp",
   imageAlt: `${CLINIC_CONFIG.doctor.name} at ${CLINIC_CONFIG.brand.name}`,
 });
 
 export const metadata: Metadata = {
   ...homeMeta,
   title: {
-    absolute: "NAS Clinic | Homoeopathy & Aesthetics in Coimbatore",
+    absolute: "NAS Clinic | Homoeopathy & Skin Care Clinic in Coimbatore",
   },
 };
 

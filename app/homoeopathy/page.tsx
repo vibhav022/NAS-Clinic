@@ -8,7 +8,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Personalised constitutional homoeopathy consultations in R.S. Puram, Coimbatore and online for chronic skin, hormonal, autoimmune, and immunity concerns.",
   path: "/homoeopathy",
-  image: "/images/services/homoeopathy.jpg",
+  image: "/images/services/homoeopathy.webp",
   imageAlt: "Classical Homoeopathy care at NAS Clinic Coimbatore",
 });
 

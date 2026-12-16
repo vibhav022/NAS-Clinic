@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Calendar, CheckCircle2, Sparkles } from "lucide-react";
 import { AnimatedReveal } from "@/components/animations/AnimatedReveal";
@@ -25,10 +26,10 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Hair & Scalp Care in Coimbatore",
   description:
-    "Doctor-guided scalp & hair regrowth solutions at NAS Clinic, Coimbatore — OLT (Oxygen Laser Therapy), Hair Mesotherapy, High Frequency Scalp Comb, and constitutional homoeopathy.",
+    "Explore personalised hair and scalp consultations at NAS Clinic, R.S. Puram, Coimbatore. Discuss your individual hair and scalp concerns with the clinic.",
   path: "/hair-care",
-  image: "/images/services/hair-scalp.jpg",
-  imageAlt: "Hair and scalp care treatments at NAS Clinic Coimbatore",
+  image: "/images/services/hair-scalp.webp",
+  imageAlt: "Hair and scalp consultation at NAS Clinic.",
 });
 
 const BOOK_SCALP_HREF = "/book-appointment?service=hair-care";
@@ -156,8 +157,10 @@ export default function HairCarePage() {
           label="Hair & Scalp"
           title={
             <>
-              Hair &amp;{" "}
-              <span className="italic font-normal">Scalp Care.</span>
+              Personalised Hair &amp;{" "}
+              <span className="italic font-normal">
+                Scalp Care in Coimbatore
+              </span>
             </>
           }
           subtitle="Doctor-guided scalp diagnostics paired with OLT (Oxygen Laser Therapy), Hair Mesotherapy, High Frequency Scalp Comb, and constitutional homoeopathy."
@@ -313,6 +316,22 @@ export default function HairCarePage() {
             <div className="lg:col-span-7">
               <Accordion items={accordionItems} />
             </div>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--color-border-hairline)] pt-6 text-[13.5px] font-medium text-[var(--color-navy)]">
+            <span className="text-[var(--color-muted)]">Explore more:</span>
+            <Link href="/doctor" className="text-[var(--color-teal-dark)] hover:underline">
+              Meet Dr. Alfia N
+            </Link>
+            <Link href="/homoeopathy" className="text-[var(--color-teal-dark)] hover:underline">
+              Personalised Homoeopathy
+            </Link>
+            <Link href="/hair-care" className="text-[var(--color-teal-dark)] hover:underline">
+              Hair &amp; Scalp Care
+            </Link>
+            <Link href="/contact" className="text-[var(--color-teal-dark)] hover:underline">
+              Clinic Location &amp; Contact
+            </Link>
           </div>
         </Container>
       </section>

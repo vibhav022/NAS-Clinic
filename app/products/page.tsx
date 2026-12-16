@@ -168,9 +168,9 @@ async function ProductsCollectionContent() {
                 as="h1"
                 className="mb-3 text-[var(--color-navy-deep)]"
               >
-                Your Everyday{" "}
+                Everyday{" "}
                 <span className="italic font-normal text-[#8C6D41]">
-                  Ritual of Care.
+                  Skin &amp; Hair Care.
                 </span>
               </EditorialHeading>
               <p className="max-w-2xl text-[15.5px] leading-relaxed text-[var(--color-muted)]">
@@ -319,7 +319,7 @@ async function ProductsCollectionContent() {
                 <div className="overflow-hidden rounded-2xl border border-[#A38256]/20 bg-[var(--color-surface-ivory)] p-2.5 text-center">
                   <div className="relative h-40 w-full sm:h-44">
                     <Image
-                      src="/images/products/anti-dandruff-shampoo.jpg"
+                      src="/images/products/anti-dandruff-shampoo.webp"
                       alt="Step 2: Anti-Dandruff Shampoo 200 ml"
                       fill
                       sizes="(max-width: 1024px) 45vw, 20vw"

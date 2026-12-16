@@ -92,8 +92,8 @@ export function ProductsSection() {
           <div>
             <SectionLabel className="mb-2 md:mb-3">AL Beauty</SectionLabel>
             <EditorialHeading as="h2" id="products-heading">
-              Your Everyday{" "}
-              <span className="italic font-normal">Ritual of Care.</span>
+              Everyday{" "}
+              <span className="italic font-normal">Skin & Hair Care.</span>
             </EditorialHeading>
           </div>
           <div className="hidden md:block">

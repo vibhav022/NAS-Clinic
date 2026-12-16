@@ -12,13 +12,13 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
     category: "Homoeopathy",
     title: "Classical Homoeopathy",
     description:
-      "Personalised constitutional mapping addressing chronic skin ailments, autoimmune flare-ups, and systemic vitality.",
+      "Detailed individual health assessment addressing chronic skin ailments, autoimmune flare-ups, and systemic vitality.",
     fullDescription:
       "Classical homoeopathy at NAS Clinic is a deeply personalised, root-cause approach to healing. Dr. Alfia conducts thorough constitutional case-taking â€” exploring your medical history, lifestyle, emotional patterns, and physical symptoms â€” to select a single, precisely indicated remedy that stimulates your body's innate healing intelligence.",
     highlights: [
-      "Chronic Disease Reversal",
-      "Constitutional Analysis",
-      "Pediatric & Adult Immunity",
+      "Consultations for Chronic Health Concerns",
+      "Detailed Individual Health Assessment",
+      "Homoeopathy Consultations for Children & Adults",
     ],
     benefits: [
       "Addresses the root constitutional cause, not just symptoms",
@@ -81,7 +81,7 @@ export const TREATMENTS_DATA: Record<string, TreatmentCardData & {
     category: "Aesthetics",
     title: "Skin & Aesthetic Treatments",
     description:
-      "Evidence-driven aesthetic protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
+      "Evidence-driven aesthetic protocols designed to help manage hyperpigmentation, active acne, and photoaging.",
     fullDescription:
       "NAS Clinic's aesthetic suite combines evidence-based clinical skin & aesthetics with the warmth of personalised care. Every procedure begins with a thorough dermoscopic skin analysis by Dr. Alfia â€” ensuring the protocol chosen precisely matches your skin's condition, barrier tolerance, and aesthetic goals.",
     highlights: [

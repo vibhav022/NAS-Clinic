@@ -10,26 +10,26 @@ const TREATMENTS = [
   {
     slug: "homoeopathy",
     category: "Homoeopathy",
-    title: "Classical Root-Cause Healing",
-    image: "/images/services/homoeopathy.jpg",
-    imageAlt: "Classical homoeopathy consultation and prescription at NAS Clinic",
+    title: "Personalised Homoeopathy Care",
+    image: "/images/services/homoeopathy.webp",
+    imageAlt: "Personalised homoeopathy consultation and prescription at NAS Clinic",
     description:
-      "Personalised constitutional mapping addressing chronic skin ailments, autoimmune flare-ups, and systemic vitality.",
+      "Detailed individual health assessment addressing chronic skin ailments, autoimmune flare-ups, and systemic vitality.",
     highlights: [
-      "Chronic Disease Reversal",
-      "Constitutional In-Depth Analysis",
-      "Pediatric & Adult Immunity",
+      "Consultations for Chronic Health Concerns",
+      "Detailed Individual Health Assessment",
+      "Homoeopathy Consultations for Children & Adults",
     ],
     href: "/homoeopathy",
   },
   {
     slug: "skin-aesthetics",
     category: "Aesthetics",
-    title: "Clinical Skin & Aesthetic Rejuvenation",
-    image: "/images/services/aesthetics.jpg",
+    title: "Skin & Aesthetic Treatments",
+    image: "/images/services/aesthetics.webp",
     imageAlt: "HydraFacial and clinical skin & aesthetics treatment at NAS Clinic",
     description:
-      "Evidence-driven aesthetic protocols designed to safely resolve hyperpigmentation, active acne, and photoaging.",
+      "Evidence-driven aesthetic protocols designed to help manage hyperpigmentation, active acne, and photoaging.",
     highlights: [
       "HydraFacial",
       "Chemical Peels & Pigmentation",
@@ -40,11 +40,11 @@ const TREATMENTS = [
   {
     slug: "hair-care",
     category: "Hair & Scalp",
-    title: "Targeted Hair & Scalp Care",
-    image: "/images/services/hair-scalp.jpg",
-    imageAlt: "Targeted scalp analysis and hair care at NAS Clinic",
+    title: "Hair & Scalp Care",
+    image: "/images/services/hair-scalp.webp",
+    imageAlt: "Hair and scalp diagnostics and care at NAS Clinic",
     description:
-      "Doctor-guided scalp diagnostics combined with OLT, mesotherapy, and constitutional homoeopathic nourishment.",
+      "Doctor-guided scalp diagnostics combined with OLT, mesotherapy, and individualised homoeopathy consultations.",
     highlights: [
       "OLT (Oxygen Laser Therapy)",
       "Hair Mesotherapy",
@@ -55,11 +55,11 @@ const TREATMENTS = [
   {
     slug: "wellness",
     category: "Wellness",
-    title: "Hormonal & Lifestyle Harmony",
-    image: "/images/services/wellness.jpg",
-    imageAlt: "Holistic hormonal and lifestyle wellness consultation at NAS Clinic",
+    title: "Hormonal Health & Wellness",
+    image: "/images/services/wellness.webp",
+    imageAlt: "Holistic hormonal health and wellness consultation at NAS Clinic",
     description:
-      "Structured clinical programs designed to balance thyroid function, PCOS, and metabolic resilience through integrative medicine.",
+      "Structured clinical programs designed to support thyroid health & lifestyle management, PCOS, and metabolic resilience through integrative medicine.",
     highlights: [
       "Online Thyroid Protocol",
       "PCOS & Hormonal Balance",
@@ -83,7 +83,7 @@ export function ServicesSection() {
             <SectionLabel className="mb-2 md:mb-3">Our Expertise</SectionLabel>
             <EditorialHeading as="h2" id="services-heading">
               Personalised Care for{" "}
-              <span className="italic font-normal">Every You.</span>
+              <span className="italic font-normal">Your Skin, Hair & Health.</span>
             </EditorialHeading>
           </div>
         </div>
@@ -99,7 +99,8 @@ export function ServicesSection() {
                     src={treatment.image}
                     alt={treatment.imageAlt}
                     fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    loading="lazy"
+                    sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 290px"
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 font-[family-name:var(--font-manrope)] text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--color-teal-dark)] backdrop-blur-sm md:left-4 md:top-4">

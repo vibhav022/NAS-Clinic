@@ -19,7 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
     "Meet Dr. Alfia N — Homoeopathy Physician & Aesthetic Cosmetologist at NAS Homoeopathy & Aesthetic Clinic in R.S. Puram, Coimbatore.",
   path: "/doctor",
   image: "/images/dr-alfia-portrait.webp",
-  imageAlt: "Dr. Alfia N, BHMS, PGDCC, C.Derm. at NAS Clinic Coimbatore",
+  imageAlt: "Dr. Alfia N, Homoeopathy Physician and Aesthetic Cosmetologist at NAS Clinic, Coimbatore.",
 });
 
 const CREDENTIALS = [
@@ -62,11 +62,11 @@ export default function DoctorPage() {
           label="Meet Your Doctor"
           title={
             <>
-              {CLINIC_CONFIG.doctor.name} â€” Care That Begins With{" "}
+              {CLINIC_CONFIG.doctor.name} — Care That Begins With{" "}
               <span className="italic font-normal">Understanding.</span>
             </>
           }
-          subtitle={`${CLINIC_CONFIG.doctor.credentials} Â· ${CLINIC_CONFIG.doctor.role}`}
+          subtitle={`${CLINIC_CONFIG.doctor.credentials} · Founder – NAS Homoeopathy & Aesthetic Clinic, NAS Women's Wellness and AlBeauty Skincare`}
           actions={
             <>
               <PrimaryButton href="/book-appointment" size="md">
@@ -96,7 +96,7 @@ export default function DoctorPage() {
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[var(--color-border-hairline)] bg-gradient-to-b from-[var(--color-warm-beige)] to-[var(--color-clinical-blue)]/40">
                   <Image
                     src="/images/dr-alfia-portrait.webp"
-                    alt={`${CLINIC_CONFIG.doctor.name} â€” ${CLINIC_CONFIG.doctor.role} at ${CLINIC_CONFIG.brand.name}`}
+                    alt="Dr. Alfia N, Homoeopathy Physician and Aesthetic Cosmetologist at NAS Clinic, Coimbatore."
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"
@@ -124,18 +124,20 @@ export default function DoctorPage() {
               <AnimatedReveal delay={THEME_CONFIG.motion.staggerDelay * 2}>
                 <div className="mb-8 space-y-4 text-[17px] leading-relaxed text-[var(--color-muted)]">
                   <p>
-                    &ldquo;True clinical healing does not begin with a
-                    prescription or a laser protocol â€” it begins with listening.
-                    Every patient arrives with a unique physiological
-                    constitution, environmental history, and emotional
-                    blueprint.&rdquo;
+                    Dr. Alfia is a homoeopathy physician and aesthetic
+                    cosmetologist with a special interest in skin, hair and
+                    women&apos;s wellness.
                   </p>
                   <p>
-                    Holding postgraduate training in Clinical Cosmetology &amp;
-                    Skin & Aesthetics alongside classical Homoeopathic medicine,{" "}
-                    {CLINIC_CONFIG.doctor.name} uniquely resolves complex
-                    aesthetic, hair & scalp, and metabolic concerns from
-                    both the cellular and root-constitutional dimension.
+                    Her approach focuses on understanding each patient&apos;s
+                    individual concerns, lifestyle and health history to provide
+                    personalised consultations, appropriate aesthetic care and
+                    practical wellness guidance.
+                  </p>
+                  <p>
+                    Through NAS Clinic and NAS Women&apos;s Wellness, she aims to
+                    make professional, personalised care accessible through both
+                    in-clinic and online consultations.
                   </p>
                 </div>
               </AnimatedReveal>

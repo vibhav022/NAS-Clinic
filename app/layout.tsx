@@ -37,6 +37,10 @@ const previewMode = isPreviewDeployment();
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "512x512" }],
+    apple: [{ url: "/apple-touch-icon.png" }],
+  },
   title: {
     default: "NAS Clinic | Homoeopathy & Aesthetics in Coimbatore",
     template: `%s | ${CLINIC_CONFIG.brand.shortName} Clinic`,
